@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { FileAudio, FileVideo, Image } from 'lucide-react'
+import { Eye, FileAudio, FileVideo, Image } from 'lucide-react'
+import { Button } from '@renderer/components/ui/button'
 import { cn } from '@renderer/lib/utils'
 import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import type { Category, Question, QuestionType } from '@shared/types/quiz'
@@ -30,22 +31,30 @@ function QuestionCard({
   index,
   isActive,
   isUsed,
+  isOnScreen,
+  onShow,
   onClick
 }: {
   question: Question
   index: number
   isActive: boolean
   isUsed: boolean
+  isOnScreen: boolean
+  /** Set only on the previewed card that can go to the screen next. */
+  onShow: (() => void) | null
   onClick: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <div
       className={cn(
         'flex items-stretch gap-3 rounded-md border p-3 text-sm cursor-pointer transition-colors select-none',
-        isActive
-          ? 'border-primary bg-primary/5'
-          : 'border-border bg-card hover:border-primary/40 hover:bg-accent/40',
-        isUsed && !isActive && 'opacity-40'
+        isOnScreen
+          ? 'border-success bg-success/10'
+          : isActive
+            ? 'border-primary bg-primary/5'
+            : 'border-border bg-card hover:border-primary/40 hover:bg-accent/40',
+        isUsed && !isActive && !isOnScreen && 'opacity-40'
       )}
       onClick={onClick}
     >
@@ -67,6 +76,26 @@ function QuestionCard({
           <MediaIcon media={question.media} />
         </div>
       </div>
+      {/* Clicking the card a second time still shows it; the button just makes
+          that second step visible instead of something the host has to know. */}
+      {onShow && (
+        <Button
+          size="sm"
+          className="shrink-0 self-center"
+          onClick={(e) => {
+            e.stopPropagation()
+            onShow()
+          }}
+        >
+          <Eye /> {t('runner.showOnScreen')}
+        </Button>
+      )}
+      {isOnScreen && (
+        <span className="inline-flex shrink-0 items-center gap-1.5 self-center rounded-full border border-success px-2 py-0.5 text-xs font-semibold text-success">
+          <span className="h-1.5 w-1.5 rounded-full bg-success" />
+          {t('runner.onScreen')}
+        </span>
+      )}
     </div>
   )
 }
@@ -75,11 +104,17 @@ function CategorySection({
   category,
   activeQuestionId,
   usedQuestions,
+  onScreenQuestionId,
+  showableQuestionId,
+  onShow,
   onSelect
 }: {
   category: Category
   activeQuestionId: number | null
   usedQuestions: number[]
+  onScreenQuestionId: number | null
+  showableQuestionId: number | null
+  onShow: (id: number) => void
   onSelect: (id: number) => void
 }) {
   const { data: questions = [] } = useCategoryQuestions(category.id)
@@ -105,6 +140,8 @@ function CategorySection({
             index={i}
             isActive={activeQuestionId === q.id}
             isUsed={usedSet.has(q.id)}
+            isOnScreen={onScreenQuestionId === q.id}
+            onShow={showableQuestionId === q.id ? () => onShow(q.id) : null}
             onClick={() => onSelect(q.id)}
           />
         ))}
@@ -118,6 +155,9 @@ interface RunnerQuestionListProps {
   selectedCategoryId: number | null
   activeQuestionId: number | null
   usedQuestions: number[]
+  onScreenQuestionId: number | null
+  showableQuestionId: number | null
+  onShow: (id: number) => void
   onSelect: (id: number) => void
 }
 
@@ -126,6 +166,9 @@ export function RunnerQuestionList({
   selectedCategoryId,
   activeQuestionId,
   usedQuestions,
+  onScreenQuestionId,
+  showableQuestionId,
+  onShow,
   onSelect
 }: RunnerQuestionListProps) {
   const { t } = useTranslation()
@@ -144,6 +187,9 @@ export function RunnerQuestionList({
           category={cat}
           activeQuestionId={activeQuestionId}
           usedQuestions={usedQuestions}
+          onScreenQuestionId={onScreenQuestionId}
+          showableQuestionId={showableQuestionId}
+          onShow={onShow}
           onSelect={onSelect}
         />
       ))}

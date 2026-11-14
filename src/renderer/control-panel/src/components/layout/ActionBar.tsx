@@ -7,11 +7,8 @@ import {
   ChevronDown,
   Play,
   Monitor,
-  Trophy,
-  LayoutGrid,
   Maximize,
   Moon,
-  Image,
   Check,
   Info,
   Loader2
@@ -29,6 +26,7 @@ import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog'
 import { useGameState } from '@renderer/hooks/useGameState'
 import { OpenProgressModal } from './OpenProgressModal'
 import { QuizMetaModal } from '../builder/QuizMetaModal'
+import { StageBar } from '../runner/StageBar'
 import { cn } from '@renderer/lib/utils'
 
 type PendingAction = 'new' | 'load' | null
@@ -201,17 +199,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
 
           <GroupRule />
 
-          <Group>
-            <Button variant="outline" onClick={() => window.api.showSplash()}>
-              <Image /> {t('actions.splash')}
-            </Button>
-            <Button variant="outline" onClick={() => window.api.showCategories()}>
-              <LayoutGrid /> {t('actions.categories')}
-            </Button>
-            <Button variant="outline" onClick={() => window.api.showRanking()}>
-              <Trophy /> {t('actions.ranking')}
-            </Button>
-          </Group>
+          <StageBar />
 
           <GroupRule />
 
