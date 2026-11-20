@@ -144,6 +144,13 @@
     "answer": "Odpowiedź",
     "answers": "Odpowiedzi",
     "addAnswer": "Dodaj odpowiedź",
+    "deleteAnswer": "Usuń odpowiedź",
+    "questionPosition": "Pytanie {{number}} z {{total}}",
+    "previousQuestion": "Poprzednie pytanie",
+    "nextQuestion": "Następne pytanie",
+    "duplicateQuestion": "Duplikuj",
+    "deleteQuestion": "Usuń pytanie",
+    "moreActions": "Więcej działań",
     "correctAnswer": "Poprawna odpowiedź",
     "multipleChoiceInvalidWarning": "Zaznacz poprawną odpowiedź i dodaj co najmniej dwie opcje — będą potrzebne, by poprowadzić to pytanie.",
     "bold": "Pogrubienie",
@@ -244,6 +251,14 @@
     "totalCategories": "Liczba kategorii",
     "totalQuestions": "Liczba pytań",
     "mediaQuestions": "Pytania z mediami"
+  },
+
+  "media": {
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "stop": "Zatrzymaj",
+    "position": "Pozycja odtwarzania",
+    "volume": "Głośność"
   },
 
   "settings": {

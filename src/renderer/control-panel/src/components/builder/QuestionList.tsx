@@ -21,6 +21,7 @@ import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import keys from '@renderer/utils/keys'
 import type { Category, Question, QuestionType } from '@shared/types/quiz'
 import { detectMediaType } from '@shared/media'
+import { SHORTCUTS, shortcutLabel } from '@renderer/lib/shortcuts'
 
 // ── Helpers ─────────────────────────────────────────────────────
 
@@ -337,7 +338,11 @@ export function QuestionList({
           )}
         </h2>
         {selectedCategoryId !== null ? (
-          <Button size="sm" onClick={() => addQuestion.mutate(undefined, { onSuccess: onSelectQuestion })}>
+          <Button
+            size="sm"
+            onClick={() => addQuestion.mutate(undefined, { onSuccess: onSelectQuestion })}
+            title={`${t('builder.addQuestion')} (${shortcutLabel(SHORTCUTS.addQuestion, window.api.platform)})`}
+          >
             <Plus className="mr-1 h-3.5 w-3.5" /> {t('builder.addQuestion')}
           </Button>
         ) : (

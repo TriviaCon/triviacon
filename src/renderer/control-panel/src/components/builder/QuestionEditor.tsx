@@ -2,7 +2,24 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, CloudUpload, GripVertical, Trash2, Volume2 } from 'lucide-react'
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  CloudUpload,
+  Copy,
+  GripVertical,
+  MoreHorizontal,
+  Trash2,
+  Volume2
+} from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@renderer/components/ui/dropdown-menu'
+import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Button } from '@renderer/components/ui/button'
@@ -80,7 +97,9 @@ const AnswerOptionRow = ({
   withCorrect,
   onToggleCorrect,
   onChangeText,
-  onDelete
+  onDelete,
+  onEnter,
+  autoFocus
 }: {
   option: AnswerOption
   index: number
@@ -88,6 +107,8 @@ const AnswerOptionRow = ({
   onToggleCorrect: () => void
   onChangeText: (html: string) => void
   onDelete: () => void
+  onEnter: () => void
+  autoFocus: boolean
 }) => {
   const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -100,6 +121,7 @@ const AnswerOptionRow = ({
     <div
       ref={setNodeRef}
       style={style}
+      data-option-id={option.id}
       className={cn('flex items-start gap-2', isDragging && 'opacity-30')}
     >
       <span
@@ -126,12 +148,16 @@ const AnswerOptionRow = ({
         onChange={onChangeText}
         ariaLabel={`${t('builder.answer')} ${label}`}
         className="flex-1"
+        autoFocus={autoFocus}
+        onEnter={onEnter}
       />
       <Button
         variant="outline"
         size="icon"
         className="h-8 w-8 shrink-0 mt-1 text-destructive border-destructive/50 hover:bg-destructive/10"
         onClick={onDelete}
+        title={t('builder.deleteAnswer')}
+        aria-label={t('builder.deleteAnswer')}
       >
         <Trash2 className="h-4 w-4" />
       </Button>
@@ -139,11 +165,23 @@ const AnswerOptionRow = ({
   )
 }
 
-const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void }) => {
+const QuestionEditor = ({
+  id,
+  onDelete,
+  onNavigate
+}: {
+  id: number
+  onDelete?: () => void
+  /** Open another question in the editor (step, or a fresh duplicate). */
+  onNavigate: (id: number) => void
+}) => {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const question = useQuestion(id)
   const answerOptions = useAnswerOptions(id)
+  const siblings = useCategoryQuestions(question.data?.categoryId ?? 0)
+  const [focusOptionId, setFocusOptionId] = useState<number | null>(null)
+  const [duplicating, setDuplicating] = useState(false)
   const addOption = useAddAnswerOptionMutation(id)
   const updateOption = useUpdateAnswerOptionMutation(id)
   const deleteOption = useDeleteAnswerOptionMutation(id)
@@ -240,6 +278,40 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
   const type = question.data!.type
   const options = answerOptions.data!
   const questionLength = richTextToPlain(question.data!.text).length
+  const categoryId = question.data!.categoryId
+
+  const siblingIds = (siblings.data ?? []).map((q) => q.id)
+  const position = siblingIds.indexOf(id)
+  const prevId = position > 0 ? siblingIds[position - 1] : null
+  const nextId = position >= 0 && position < siblingIds.length - 1 ? siblingIds[position + 1] : null
+
+  const handleDuplicate = async () => {
+    setDuplicating(true)
+    try {
+      const newId = await window.api.questionDuplicate(id)
+      await qc.invalidateQueries({ queryKey: keys.questions(categoryId) })
+      if (newId !== null) onNavigate(newId)
+    } finally {
+      setDuplicating(false)
+    }
+  }
+
+  const addOptionAndFocus = (correct: boolean) =>
+    addOption.mutate(correct, { onSuccess: (newId) => setFocusOptionId(newId) })
+
+  // Enter moves to the next option, and past the last one starts a new option,
+  // so a list of answers is typed without reaching for the mouse.
+  const handleOptionEnter = (index: number, withCorrect: boolean) => {
+    const next = options[index + 1]
+    if (!next) {
+      addOptionAndFocus(!withCorrect)
+      return
+    }
+    const field = document.querySelector<HTMLElement>(
+      `[data-option-id="${next.id}"] [contenteditable="true"]`
+    )
+    field?.focus()
+  }
 
   const handleDeleteQuestion = async () => {
     setDeleting(true)
@@ -282,7 +354,7 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
           <h6 className="text-sm font-semibold">
             {withCorrect ? t('builder.answerOptions') : t('builder.answers')}
           </h6>
-          <Button size="sm" onClick={() => addOption.mutate(!withCorrect)}>
+          <Button size="sm" onClick={() => addOptionAndFocus(!withCorrect)}>
             {t('builder.addAnswer')}
           </Button>
         </div>
@@ -311,6 +383,8 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
                 }}
                 onChangeText={(html) => updateOption.mutate({ id: opt.id, text: html })}
                 onDelete={() => deleteOption.mutate(opt.id)}
+                onEnter={() => handleOptionEnter(index, withCorrect)}
+                autoFocus={opt.id === focusOptionId}
               />
             ))}
           </div>
@@ -320,7 +394,65 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
   )
 
   return (
-    <div className="h-full flex flex-col space-y-3 overflow-y-auto">
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Fixed while the fields scroll: where you are, and the moves you make
+          between questions. Delete sits in the menu, away from the typing. */}
+      <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {position >= 0
+            ? t('builder.questionPosition', { number: position + 1, total: siblingIds.length })
+            : t('builder.question')}
+        </span>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          disabled={prevId === null}
+          onClick={() => prevId !== null && onNavigate(prevId)}
+          title={t('builder.previousQuestion')}
+          aria-label={t('builder.previousQuestion')}
+        >
+          <ChevronUp />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          disabled={nextId === null}
+          onClick={() => nextId !== null && onNavigate(nextId)}
+          title={t('builder.nextQuestion')}
+          aria-label={t('builder.nextQuestion')}
+        >
+          <ChevronDown />
+        </Button>
+        <div className="flex-1" />
+        <Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
+          <Copy /> {t('builder.duplicateQuestion')}
+        </Button>
+        {onDelete && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                title={t('builder.moreActions')}
+                aria-label={t('builder.moreActions')}
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(true)}
+              >
+                <Trash2 /> {t('builder.deleteQuestion')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
       <div className="space-y-1">
         <div className="flex items-center justify-between">
           <Label>{t('builder.question')}</Label>
@@ -337,26 +469,14 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
             {questionLength}
           </span>
         </div>
-        <div className="flex items-stretch gap-2">
-          <RichTextEditor
-            key={`q-${id}`}
-            value={question.data!.text}
-            onChange={(html) => update({ text: html })}
-            ariaLabel={t('builder.question')}
-            className="flex-1"
-          />
-          {onDelete && (
-            <Button
-              variant="destructive"
-              className="shrink-0 self-stretch h-auto"
-              onClick={() => setConfirmDelete(true)}
-              disabled={deleting}
-            >
-              <Trash2 className="h-4 w-4" />
-              {t('actions.delete')}
-            </Button>
-          )}
-        </div>
+        {/* A fresh question opens ready to type into. */}
+        <RichTextEditor
+          key={`q-${id}`}
+          value={question.data!.text}
+          onChange={(html) => update({ text: html })}
+          ariaLabel={t('builder.question')}
+          autoFocus={richTextToPlain(question.data!.text).trim() === ''}
+        />
       </div>
 
       <div className="space-y-1">
@@ -390,7 +510,7 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
                 <div className="flex-1 border border-border rounded p-2">
                   <MediaPreview media={question.data!.media} localPlayer />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   <Button
                     size="sm"
                     variant="outline"
@@ -475,7 +595,7 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
                 <div className="flex-1 border border-border rounded p-2">
                   <MediaPreview media={question.data!.answerMedia} localPlayer />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   <Button
                     size="sm"
                     variant="outline"
@@ -567,6 +687,7 @@ const QuestionEditor = ({ id, onDelete }: { id: number; onDelete?: () => void })
           />
         </CardContent>
       </Card>
+      </div>
 
       <ConfirmDialog
         open={confirmDelete}

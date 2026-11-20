@@ -43,6 +43,7 @@ declare global {
       questionCreate: (question: Omit<Question, 'id' | 'sortOrder'>) => Promise<number>
       questionUpdate: (id: number, updates: Partial<Omit<Question, 'id'>>) => Promise<void>
       questionDelete: (id: number) => Promise<void>
+      questionDuplicate: (id: number) => Promise<number | null>
       questionsReorder: (orderedIds: number[]) => Promise<void>
       questionsBulkMove: (questionIds: number[], targetCategoryId: number) => Promise<void>
 

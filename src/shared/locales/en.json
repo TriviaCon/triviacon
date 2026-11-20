@@ -144,6 +144,13 @@
     "answer": "Answer",
     "answers": "Answers",
     "addAnswer": "Add answer",
+    "deleteAnswer": "Delete answer",
+    "questionPosition": "Question {{number}} of {{total}}",
+    "previousQuestion": "Previous question",
+    "nextQuestion": "Next question",
+    "duplicateQuestion": "Duplicate",
+    "deleteQuestion": "Delete question",
+    "moreActions": "More actions",
     "correctAnswer": "Correct answer",
     "multipleChoiceInvalidWarning": "Mark a correct answer and add at least two options — the host will need both to run this question.",
     "bold": "Bold",
@@ -244,6 +251,14 @@
     "totalCategories": "Total Categories",
     "totalQuestions": "Total Questions",
     "mediaQuestions": "Media Questions"
+  },
+
+  "media": {
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "position": "Playback position",
+    "volume": "Volume"
   },
 
   "settings": {

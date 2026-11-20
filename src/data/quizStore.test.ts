@@ -15,6 +15,10 @@ import {
   answerOptionCreate,
   answerOptionsByQuestionId,
   answerOptionsReorder,
+  questionDuplicate,
+  questionDelete,
+  isDirty,
+  clearDirty,
 } from './quizStore'
 
 function setup() {
@@ -129,6 +133,111 @@ describe('question sortOrder', () => {
     questionsReorder([c, a, b])
     const qs = questionsAllByCategoryId(catId)
     expect(qs.map((q) => q.text)).toEqual(['C', 'A', 'B'])
+  })
+})
+
+describe('answerOptionCreate', () => {
+  beforeEach(setup)
+
+  // Without an explicit position every new option used to get sortOrder 0, so
+  // after a drag-reorder (which renumbers 0..n) a new option landed mid-list.
+  it('appends after the existing options when no position is given', () => {
+    const catId = categoryCreate('History')
+    const qId = questionCreate({ categoryId: catId, type: 'list', text: 'Q', media: null })
+    const a = answerOptionCreate(qId, 'A')
+    const b = answerOptionCreate(qId, 'B')
+    answerOptionsReorder([b, a])
+    answerOptionCreate(qId, 'C')
+    expect(answerOptionsByQuestionId(qId).map((o) => o.text)).toEqual(['B', 'A', 'C'])
+  })
+
+  it('keeps an explicit position', () => {
+    const catId = categoryCreate('History')
+    const qId = questionCreate({ categoryId: catId, type: 'list', text: 'Q', media: null })
+    answerOptionCreate(qId, 'A')
+    answerOptionCreate(qId, 'First', false, -1)
+    expect(answerOptionsByQuestionId(qId).map((o) => o.text)).toEqual(['First', 'A'])
+  })
+})
+
+describe('questionDuplicate', () => {
+  beforeEach(setup)
+
+  const noMedia = { media: null, answerMedia: null }
+
+  it('copies the question fields and places the copy right after the original', () => {
+    const catId = categoryCreate('Music')
+    const a = questionCreate({ categoryId: catId, type: 'single-answer', text: 'A', media: null })
+    const b = questionCreate({
+      categoryId: catId,
+      type: 'multiple-choice',
+      text: '<p><strong>B</strong></p>',
+      media: 'clip-1.mp4',
+      audioOnly: true,
+      answerMedia: 'reveal-1.png'
+    })
+    questionUpdate(b, { notes: '<p>host note</p>' })
+    const c = questionCreate({ categoryId: catId, type: 'single-answer', text: 'C', media: null })
+
+    const copy = questionDuplicate(b, { media: 'clip-2.mp4', answerMedia: 'reveal-2.png' })!
+
+    expect(questionsAllByCategoryId(catId).map((q) => q.id)).toEqual([a, b, copy, c])
+    expect(questionById(copy)).toMatchObject({
+      categoryId: catId,
+      type: 'multiple-choice',
+      text: '<p><strong>B</strong></p>',
+      notes: '<p>host note</p>',
+      audioOnly: true,
+      media: 'clip-2.mp4',
+      answerMedia: 'reveal-2.png'
+    })
+  })
+
+  it('copies answer options with new ids, keeping text, correctness and order', () => {
+    const catId = categoryCreate('Music')
+    const q = questionCreate({ categoryId: catId, type: 'multiple-choice', text: 'Q', media: null })
+    const x = answerOptionCreate(q, 'X', false)
+    const y = answerOptionCreate(q, 'Y', true)
+    answerOptionsReorder([y, x])
+
+    const copy = questionDuplicate(q, noMedia)!
+    const original = answerOptionsByQuestionId(q)
+    const copied = answerOptionsByQuestionId(copy)
+
+    expect(copied.map((o) => [o.text, o.correct])).toEqual([['Y', true], ['X', false]])
+    expect(copied.every((o) => o.questionId === copy)).toBe(true)
+    expect(copied.map((o) => o.id).some((id) => original.some((o) => o.id === id))).toBe(false)
+  })
+
+  it('leaves the original intact when the copy is edited or deleted', () => {
+    const catId = categoryCreate('Music')
+    const q = questionCreate({ categoryId: catId, type: 'list', text: 'Q', media: null })
+    answerOptionCreate(q, 'One', true)
+
+    const copy = questionDuplicate(q, noMedia)!
+    questionUpdate(copy, { text: 'Changed' })
+    questionDelete(copy)
+
+    expect(questionById(q)?.text).toBe('Q')
+    expect(answerOptionsByQuestionId(q).map((o) => o.text)).toEqual(['One'])
+  })
+
+  it('does not move questions in other categories', () => {
+    const cat1 = categoryCreate('One')
+    const cat2 = categoryCreate('Two')
+    const q = questionCreate({ categoryId: cat1, type: 'single-answer', text: 'Q', media: null })
+    const other = questionCreate({ categoryId: cat2, type: 'single-answer', text: 'O', media: null })
+    const before = questionById(other)!.sortOrder
+
+    questionDuplicate(q, noMedia)
+
+    expect(questionById(other)!.sortOrder).toBe(before)
+  })
+
+  it('returns null for an unknown question and leaves the document clean', () => {
+    clearDirty()
+    expect(questionDuplicate(999, noMedia)).toBeNull()
+    expect(isDirty()).toBe(false)
   })
 })
 

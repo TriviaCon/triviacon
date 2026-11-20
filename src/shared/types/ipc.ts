@@ -19,6 +19,7 @@ export const IPC = {
   QUIZ_QUESTION_CREATE: 'quiz:question:create',
   QUIZ_QUESTION_UPDATE: 'quiz:question:update',
   QUIZ_QUESTION_DELETE: 'quiz:question:delete',
+  QUIZ_QUESTION_DUPLICATE: 'quiz:question:duplicate',
 
   QUIZ_ANSWER_OPTIONS_BY_QUESTION: 'quiz:answerOptions:byQuestion',
   QUIZ_ANSWER_OPTION_CREATE: 'quiz:answerOption:create',

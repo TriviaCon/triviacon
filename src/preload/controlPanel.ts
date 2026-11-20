@@ -52,6 +52,8 @@ const api = {
   questionUpdate: (id: number, updates: Partial<Omit<Question, 'id'>>): Promise<void> =>
     ipcRenderer.invoke(IPC.QUIZ_QUESTION_UPDATE, id, updates),
   questionDelete: (id: number): Promise<void> => ipcRenderer.invoke(IPC.QUIZ_QUESTION_DELETE, id),
+  questionDuplicate: (id: number): Promise<number | null> =>
+    ipcRenderer.invoke(IPC.QUIZ_QUESTION_DUPLICATE, id),
   questionsReorder: (orderedIds: number[]): Promise<void> =>
     ipcRenderer.invoke(IPC.QUIZ_QUESTIONS_REORDER, orderedIds),
   questionsBulkMove: (questionIds: number[], targetCategoryId: number): Promise<void> =>
