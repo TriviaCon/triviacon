@@ -2,7 +2,7 @@ import { BrowserWindow, ipcMain } from 'electron'
 import { IPC } from '@shared/types/ipc'
 import type { AnswerOption, Question } from '@shared/types/quiz'
 import { getSetting, setSetting } from '../settings'
-import type { TimerSoundMode } from '@shared/types/state'
+import type { GameState, TimerSoundMode } from '@shared/types/state'
 import type { FanfareSound } from '../settings'
 import { QUIZ_FILE_FILTER, ensureQuizExtension } from '@shared/constants'
 import { mediaDisplayName } from '@shared/media'
@@ -39,8 +39,12 @@ function safeSend(win: BrowserWindow | null, channel: string, ...args: unknown[]
   }
 }
 
+export function currentState(): GameState {
+  return { ...engine.getState(), quizDirty: store.isDirty() }
+}
+
 export function broadcastState(): void {
-  const state = { ...engine.getState(), quizDirty: store.isDirty() }
+  const state = currentState()
   safeSend(getControlPanelWindow(), IPC.STATE_UPDATE, state)
   safeSend(getGameScreenWindow(), IPC.STATE_UPDATE, state)
 }
@@ -61,6 +65,8 @@ function persistTeams(): void {
 export function registerIpcHandlers(): void {
   // Initialize engine from persisted settings
   engine.setTimerSound(getSetting('timerSound'))
+
+  ipcMain.handle(IPC.STATE_GET, () => currentState())
 
   // ── File operations ──────────────────────────────────────────────
 

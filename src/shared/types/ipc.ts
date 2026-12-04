@@ -120,6 +120,8 @@ export const IPC = {
 
   // State push (main -> both renderers)
   STATE_UPDATE: 'state:update',
+  // State pull (renderer -> main), for a renderer that (re)loads mid-game
+  STATE_GET: 'state:get',
 
   // Settings
   SETTINGS_GET_LANGUAGE: 'settings:getLanguage',

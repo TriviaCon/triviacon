@@ -143,7 +143,7 @@ Focus tests on logic that's hard to verify by using the app: state machines, dat
 
 - `main/` — `GameEngine.test.ts`, `dialogs.test.ts`
 - `data/` — `quizStore.test.ts`, `zipArchive.test.ts`
-- `shared/` — `ranking.test.ts`, `media.test.ts`, `mediaUrl.test.ts`, `constants.test.ts`, `RichText.test.ts`
+- `shared/` — `ranking.test.ts`, `media.test.ts`, `mediaUrl.test.ts`, `constants.test.ts`, `RichText.test.ts`, `hooks/subscribeGameState.test.ts`
 - `renderer/control-panel/` — `runnerActions.test.ts`, `lib/theme.test.ts`
 - `site/` — `build.test.ts` (locales in sync, committed `docs/` pages match a fresh build)
 

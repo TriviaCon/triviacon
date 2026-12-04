@@ -17,6 +17,7 @@ declare global {
     api: {
       // --- Shared (both windows) ---
       onStateUpdate: (callback: (state: GameState) => void) => () => void
+      getState: () => Promise<GameState>
       onCloseRequest: (cb: () => void) => () => void
       closeRespond: (choice: 'save' | 'saveAs' | 'discard' | 'cancel') => Promise<void>
 
