@@ -8,7 +8,7 @@ import {
   getGameScreenWindow,
   toggleGameScreenFullscreen
 } from './windows'
-import { registerIpcHandlers, getEngine, broadcastState } from './ipc'
+import { registerIpcHandlers, getEngine, broadcastState, currentState } from './ipc'
 import { getControlPanelWindow } from './windows'
 import { IPC } from '@shared/types/ipc'
 import { GamePhase } from '@shared/types/state'
@@ -75,7 +75,7 @@ app.whenReady().then(async () => {
     if (engine.getState().phase === GamePhase.Builder) {
       engine.showSplash()
       const cp = getControlPanelWindow()
-      if (cp && !cp.isDestroyed()) cp.webContents.send(IPC.STATE_UPDATE, engine.getState())
+      if (cp && !cp.isDestroyed()) cp.webContents.send(IPC.STATE_UPDATE, currentState())
     }
 
     const win = createGameScreenWindow()
@@ -86,7 +86,7 @@ app.whenReady().then(async () => {
       broadcastState()
     })
     win.webContents.once('did-finish-load', () => {
-      if (!win.isDestroyed()) win.webContents.send(IPC.STATE_UPDATE, engine.getState())
+      if (!win.isDestroyed()) win.webContents.send(IPC.STATE_UPDATE, currentState())
     })
   })
 

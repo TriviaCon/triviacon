@@ -14,6 +14,7 @@ function subscribeWith<T>(channel: string, callback: (payload: T) => void): () =
 const api = {
   // ── State subscription ─────────────────────────────────────────
   onStateUpdate: (cb: (state: GameState) => void) => subscribeWith<GameState>(IPC.STATE_UPDATE, cb),
+  getState: (): Promise<GameState> => ipcRenderer.invoke(IPC.STATE_GET),
   onCloseRequest: (cb: () => void) => subscribeWith<void>(IPC.APP_CLOSE_REQUEST, cb),
   closeRespond: (choice: 'save' | 'saveAs' | 'discard' | 'cancel'): Promise<void> =>
     ipcRenderer.invoke(IPC.APP_CLOSE_RESPOND, choice),

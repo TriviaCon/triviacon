@@ -19,6 +19,7 @@ function subscribeWith<T>(channel: string, callback: (payload: T) => void): () =
 
 const api = {
   onStateUpdate: (cb: (state: GameState) => void) => subscribeWith<GameState>(IPC.STATE_UPDATE, cb),
+  getState: (): Promise<GameState> => ipcRenderer.invoke(IPC.STATE_GET),
 
   // ── Media playback listeners (main -> game screen) ─────────────
   onMediaPlay: (cb: () => void) => subscribe(IPC.MEDIA_PLAY, cb),
