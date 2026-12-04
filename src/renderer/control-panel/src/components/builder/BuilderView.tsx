@@ -15,6 +15,9 @@ import { QuestionList } from './QuestionList'
 import QuestionEditor from './QuestionEditor'
 import { useGameState } from '@renderer/hooks/useGameState'
 import keys from '@renderer/utils/keys'
+import { useAddQuestionMutation } from '@renderer/hooks/useAddQuestionMutation'
+import { useShortcut } from '@renderer/hooks/useShortcut'
+import { SHORTCUTS } from '@renderer/lib/shortcuts'
 
 export const BuilderView = () => {
   const { t } = useTranslation()
@@ -30,6 +33,13 @@ export const BuilderView = () => {
   }
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+
+  const addQuestion = useAddQuestionMutation(selectedCategoryId ?? 0)
+  useShortcut(
+    SHORTCUTS.addQuestion,
+    () => addQuestion.mutate(undefined, { onSuccess: setActiveQuestionId }),
+    quizFilePath !== null && selectedCategoryId !== null && !addQuestion.isPending
+  )
 
   if (!quizFilePath) {
     return <span className="text-muted-foreground">{t('builder.noQuizLoaded')}</span>
@@ -96,10 +106,11 @@ export const BuilderView = () => {
         />
 
         {activeQuestionId !== null && (
-          <div className="flex-1 min-w-0 border-l border-border overflow-y-auto p-4">
+          <div className="flex-1 min-w-0 border-l border-border overflow-hidden">
             <QuestionEditor
               id={activeQuestionId}
               onDelete={() => setActiveQuestionId(null)}
+              onNavigate={setActiveQuestionId}
             />
           </div>
         )}

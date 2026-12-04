@@ -5,6 +5,8 @@ import { getSetting, setSetting } from '../settings'
 import type { TimerSoundMode } from '@shared/types/state'
 import type { FanfareSound } from '../settings'
 import { QUIZ_FILE_FILTER, ensureQuizExtension } from '@shared/constants'
+import { mediaDisplayName } from '@shared/media'
+import { join } from 'path'
 import quizFile from '../../data/quizFile'
 import * as store from '../../data/quizStore'
 import { GameEngine } from '../state/GameEngine'
@@ -214,6 +216,31 @@ export function registerIpcHandlers(): void {
     engine.updateCategories(store.categoriesAll())
     engine.updateQuestionCategoryMap(store.questionCategoryMap())
     broadcastState()
+  })
+
+  ipcMain.handle(IPC.QUIZ_QUESTION_DUPLICATE, async (_, id: number) => {
+    const question = store.questionById(id)
+    if (!question) return null
+    // Deleting a question removes its media files, so the copy gets files of its
+    // own. If a source file is missing, the copy is still made, without it.
+    const copyMedia = async (name: string | null | undefined): Promise<string | null> => {
+      const dir = quizFile.getMediaDir()
+      if (!name || !dir) return null
+      try {
+        return await quizFile.attachMedia(join(dir, name), mediaDisplayName(name) ?? name)
+      } catch (err) {
+        console.error('QUIZ_QUESTION_DUPLICATE: media copy failed:', err)
+        return null
+      }
+    }
+    const newId = store.questionDuplicate(id, {
+      media: await copyMedia(question.media),
+      answerMedia: await copyMedia(question.answerMedia)
+    })
+    engine.updateCategories(store.categoriesAll())
+    engine.updateQuestionCategoryMap(store.questionCategoryMap())
+    broadcastState()
+    return newId
   })
 
   ipcMain.handle(IPC.QUIZ_QUESTIONS_REORDER, (_, orderedIds: number[]) => {

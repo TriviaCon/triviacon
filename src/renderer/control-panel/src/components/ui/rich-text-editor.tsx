@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -12,6 +13,10 @@ type RichTextEditorProps = {
   onChange: (html: string) => void
   ariaLabel?: string
   className?: string
+  /** Put the caret in the field when it mounts. */
+  autoFocus?: boolean
+  /** Take over plain Enter (Shift+Enter still breaks the line). */
+  onEnter?: () => void
 }
 
 /**
@@ -25,12 +30,18 @@ export function RichTextEditor({
   value,
   onChange,
   ariaLabel,
-  className
+  className,
+  autoFocus = false,
+  onEnter
 }: RichTextEditorProps) {
   const { t } = useTranslation()
+  // The editor is built once per mount, so it reads the latest handler through a ref.
+  const onEnterRef = useRef(onEnter)
+  onEnterRef.current = onEnter
 
   const editor = useEditor({
     immediatelyRender: true,
+    autofocus: autoFocus ? 'end' : false,
     extensions: [
       StarterKit.configure({
         heading: false,
@@ -48,6 +59,14 @@ export function RichTextEditor({
     content: value,
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     editorProps: {
+      handleKeyDown: (_view, event) => {
+        if (event.key !== 'Enter' || event.isComposing) return false
+        if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false
+        if (!onEnterRef.current) return false
+        event.preventDefault()
+        onEnterRef.current()
+        return true
+      },
       attributes: {
         'aria-label': ariaLabel ?? '',
         class: 'outline-none min-h-[2.25rem] px-3 py-1.5 [&_p]:m-0 [&_p+p]:mt-2'

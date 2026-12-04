@@ -20,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@renderer/components/ui/dropdown-menu'
 import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog'
@@ -28,6 +29,8 @@ import { OpenProgressModal } from './OpenProgressModal'
 import { QuizMetaModal } from '../builder/QuizMetaModal'
 import { StageBar } from '../runner/StageBar'
 import { cn } from '@renderer/lib/utils'
+import { useShortcut } from '@renderer/hooks/useShortcut'
+import { SHORTCUTS, shortcutLabel, type Shortcut } from '@renderer/lib/shortcuts'
 
 type PendingAction = 'new' | 'load' | null
 
@@ -62,6 +65,16 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
   const handleSave = () => window.api.fileSave()
   const handleSaveAs = () => window.api.fileSaveAs()
 
+  // Mounted on every tab (the bar itself is hidden on Settings), so these work
+  // wherever the host is. New and Open keep their confirmation.
+  const canSave = quizFilePath !== null && saving === null
+  useShortcut(SHORTCUTS.save, handleSave, canSave)
+  useShortcut(SHORTCUTS.saveAs, handleSaveAs, canSave)
+  useShortcut(SHORTCUTS.newQuiz, () => setPending('new'))
+  useShortcut(SHORTCUTS.openQuiz, () => setPending('load'))
+  const hint = (label: string, shortcut: Shortcut) =>
+    `${label} (${shortcutLabel(shortcut, window.api.platform)})`
+
   // Save progress is driven by main-process events so the indicator reflects
   // real per-file write progress, not just when the invoke() resolves.
   useEffect(() => {
@@ -91,6 +104,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
 
   return (
     <>
+    {activeTab !== 'settings' && (
     <div className="flex gap-1 pt-2 px-0.5">
       {activeTab === 'builder' ? (
         <>
@@ -104,9 +118,13 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
                 className="rounded-r-none bg-success text-success-foreground hover:bg-success/90"
                 disabled={!quizFilePath}
                 onClick={handleSave}
+                title={hint(t('actions.saveQuiz'), SHORTCUTS.save)}
               >
                 <Save />
                 {t('actions.saveQuiz')}
+                <kbd className="ml-1 rounded border border-success-foreground/40 px-1 font-sans text-xs font-normal opacity-80">
+                  {shortcutLabel(SHORTCUTS.save, window.api.platform)}
+                </kbd>
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -123,6 +141,9 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={handleSaveAs}>
                     <Save /> {t('actions.saveAs')}
+                    <DropdownMenuShortcut>
+                      {shortcutLabel(SHORTCUTS.saveAs, window.api.platform)}
+                    </DropdownMenuShortcut>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -132,10 +153,18 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
           <GroupRule />
 
           <Group>
-            <Button variant="outline" onClick={() => setPending('new')}>
+            <Button
+              variant="outline"
+              onClick={() => setPending('new')}
+              title={hint(t('actions.newQuiz'), SHORTCUTS.newQuiz)}
+            >
               <FilePlus /> {t('actions.newQuiz')}
             </Button>
-            <Button variant="outline" onClick={() => setPending('load')}>
+            <Button
+              variant="outline"
+              onClick={() => setPending('load')}
+              title={hint(t('actions.loadQuiz'), SHORTCUTS.openQuiz)}
+            >
               <Upload /> {t('actions.loadQuiz')}
             </Button>
           </Group>
@@ -226,6 +255,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
         </>
       )}
     </div>
+    )}
 
     <ConfirmDialog
       open={pending !== null}

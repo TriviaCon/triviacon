@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Pencil, Play, Settings } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@renderer/components/ui/tabs'
 import ActionBar from './ActionBar'
+import HeaderActions from './Header'
+import Logo from './Logo'
 import { BuilderView } from '../builder/BuilderView'
 import { RunnerView } from '../runner/RunnerView'
 import { RunnerTimer } from '../runner/RunnerTimer'
@@ -22,18 +24,25 @@ const ControlView = () => {
         {/* Toolbar zone: tab switcher + action bar on the left, timer flush right */}
         <div className="flex items-stretch shrink-0 border-b border-border">
           <div className="flex-1 min-w-0 flex flex-col py-2">
-            <TabsList className="border-b-0">
-              <TabsTrigger value="builder">
-                <Pencil className="mr-1 h-4 w-4" /> {t('tabs.builder')}
-              </TabsTrigger>
-              <TabsTrigger value="game-runner">
-                <Play className="mr-1 h-4 w-4" /> {t('tabs.runner')}
-              </TabsTrigger>
-              <TabsTrigger value="settings">
-                <Settings className="mr-1 h-4 w-4" /> {t('tabs.settings')}
-              </TabsTrigger>
-            </TabsList>
-            {activeTab !== 'settings' && <ActionBar activeTab={activeTab} />}
+            {/* Logo, tabs and the feedback/credits buttons share one row, so
+                the work area starts a whole row higher. */}
+            <div className="flex items-center gap-4 pl-2 pr-1">
+              <Logo />
+              <TabsList className="border-b-0">
+                <TabsTrigger value="builder">
+                  <Pencil className="mr-1 h-4 w-4" /> {t('tabs.builder')}
+                </TabsTrigger>
+                <TabsTrigger value="game-runner">
+                  <Play className="mr-1 h-4 w-4" /> {t('tabs.runner')}
+                </TabsTrigger>
+                <TabsTrigger value="settings">
+                  <Settings className="mr-1 h-4 w-4" /> {t('tabs.settings')}
+                </TabsTrigger>
+              </TabsList>
+              <div className="flex-1" />
+              <HeaderActions />
+            </div>
+            <ActionBar activeTab={activeTab} />
           </div>
           {activeTab === 'game-runner' && <RunnerTimer />}
         </div>

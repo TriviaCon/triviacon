@@ -272,6 +272,40 @@ export function questionsBulkMove(questionIds: number[], targetCategoryId: numbe
   markDirty()
 }
 
+/**
+ * Copy a question and its answer options, placed directly after the original.
+ * Media file names are supplied by the caller: deleting a question removes its
+ * files from disk, so a copy must never share a file with the original.
+ */
+export function questionDuplicate(
+  id: number,
+  media: { media: string | null; answerMedia: string | null }
+): number | null {
+  const d = requireDoc()
+  const source = d.questions.find((q) => q.id === id)
+  if (!source) return null
+
+  for (const q of d.questions) {
+    if (q.categoryId === source.categoryId && q.sortOrder > source.sortOrder) q.sortOrder++
+  }
+
+  const newId = d.nextIds.question++
+  d.questions.push({
+    ...source,
+    id: newId,
+    media: media.media,
+    answerMedia: media.answerMedia,
+    sortOrder: source.sortOrder + 1
+  })
+
+  for (const ao of d.answerOptions.filter((ao) => ao.questionId === id)) {
+    d.answerOptions.push({ ...ao, id: d.nextIds.answerOption++, questionId: newId })
+  }
+
+  markDirty()
+  return newId
+}
+
 export function questionDelete(id: number): void {
   const d = requireDoc()
   d.answerOptions = d.answerOptions.filter((ao) => ao.questionId !== id)
@@ -300,11 +334,13 @@ export function answerOptionCreate(
   questionId: number,
   text: string = '',
   correct: boolean = false,
-  sortOrder: number = 0
+  sortOrder?: number
 ): number {
   const d = requireDoc()
   const id = d.nextIds.answerOption++
-  d.answerOptions.push({ id, questionId, text, correct, sortOrder })
+  const siblings = d.answerOptions.filter((ao) => ao.questionId === questionId)
+  const order = sortOrder ?? siblings.reduce((max, ao) => Math.max(max, ao.sortOrder + 1), 0)
+  d.answerOptions.push({ id, questionId, text, correct, sortOrder: order })
   markDirty()
   return id
 }

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { CheckCircle, Maximize, Music, Play, Pause, Square, Volume2 } from 'lucide-react'
 import { detectMediaType } from '@shared/media'
 import { mediaUrl, mediaCrossOrigin } from '@shared/mediaUrl'
-import AudioVisualizer from '@shared/AudioVisualizer'
 import type { MediaPlaybackState } from '@shared/types/ipc'
 import { Button } from '@renderer/components/ui/button'
 import { cn } from '@renderer/lib/utils'
@@ -12,6 +11,92 @@ function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60)
   const s = Math.floor(seconds % 60)
   return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+/**
+ * One row of transport controls. Audio used to take a visualiser plus three
+ * rows, which pushed the answers out of view in both the editor and the runner.
+ */
+const TransportRow = ({
+  playing,
+  onToggle,
+  onStop,
+  currentTime,
+  duration,
+  onSeek,
+  volume,
+  onVolume,
+  onDragStart,
+  onDragEnd,
+  extra
+}: {
+  playing: boolean
+  onToggle: () => void
+  onStop: () => void
+  currentTime: number
+  duration: number
+  onSeek: (e: React.ChangeEvent<HTMLInputElement>) => void
+  volume: number
+  onVolume: (e: React.ChangeEvent<HTMLInputElement>) => void
+  onDragStart?: () => void
+  onDragEnd?: () => void
+  extra?: React.ReactNode
+}) => {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-1.5">
+      <Button
+        size="icon-sm"
+        variant="outline"
+        onClick={onToggle}
+        aria-label={playing ? t('media.pause') : t('media.play')}
+        title={playing ? t('media.pause') : t('media.play')}
+      >
+        {playing ? <Pause /> : <Play />}
+      </Button>
+      <Button
+        size="icon-sm"
+        variant="outline"
+        onClick={onStop}
+        aria-label={t('media.stop')}
+        title={t('media.stop')}
+      >
+        <Square />
+      </Button>
+      <span className="w-9 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+        {formatTime(currentTime)}
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={duration || 0}
+        step={0.1}
+        value={currentTime}
+        onChange={onSeek}
+        onPointerDown={onDragStart}
+        onPointerUp={onDragEnd}
+        aria-label={t('media.position')}
+        className="h-1.5 min-w-12 flex-1 cursor-pointer accent-primary"
+      />
+      <span className="w-9 shrink-0 text-xs tabular-nums text-muted-foreground">
+        {formatTime(duration)}
+      </span>
+      <Volume2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.01}
+        value={volume}
+        onChange={onVolume}
+        onPointerDown={onDragStart}
+        onPointerUp={onDragEnd}
+        aria-label={t('media.volume')}
+        className="h-1.5 w-16 shrink-0 cursor-pointer accent-primary"
+      />
+      {extra}
+    </div>
+  )
 }
 
 // ── IPC media controls (runner) ──────────────────────────────────
@@ -80,56 +165,37 @@ export const MediaControls = ({
   )
 
   return (
-    <div className="rounded-lg border border-border p-3 space-y-2">
-      <span className="text-sm text-muted-foreground block">
-        {mediaType === 'audio' ? t('runner.audioControls') : t('runner.videoControls')}
-      </span>
-      <div className="flex gap-1">
-        <Button size="sm" variant="outline" onClick={togglePlay}>
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        </Button>
-        <Button size="sm" variant="outline" onClick={stop}>
-          <Square className="h-4 w-4" />
-        </Button>
-        {mediaType === 'video' && showFullscreen && (
-          <Button size="sm" variant="outline" onClick={() => window.api.mediaToggleFullscreen()}>
-            <Maximize className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground tabular-nums w-9 text-right">
-          {formatTime(state.currentTime)}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={state.duration || 0}
-          step={0.1}
-          value={state.currentTime}
-          onChange={handleSeek}
-          onPointerDown={startDrag}
-          onPointerUp={stopDrag}
-          className="flex-1 h-1.5 accent-primary cursor-pointer"
-        />
-        <span className="text-xs text-muted-foreground tabular-nums w-9">
-          {formatTime(state.duration)}
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Volume2 className="h-4 w-4 text-muted-foreground shrink-0" />
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={state.volume}
-          onChange={handleVolume}
-          onPointerDown={startDrag}
-          onPointerUp={stopDrag}
-          className="w-full h-1.5 accent-primary cursor-pointer"
-        />
-      </div>
+    <div
+      className="rounded-lg border border-border px-2 py-1.5"
+      role="group"
+      aria-label={mediaType === 'audio' ? t('runner.audioControls') : t('runner.videoControls')}
+    >
+      <TransportRow
+        playing={playing}
+        onToggle={togglePlay}
+        onStop={stop}
+        currentTime={state.currentTime}
+        duration={state.duration}
+        onSeek={handleSeek}
+        volume={state.volume}
+        onVolume={handleVolume}
+        onDragStart={startDrag}
+        onDragEnd={stopDrag}
+        extra={
+          mediaType === 'video' &&
+          showFullscreen && (
+            <Button
+              size="icon-sm"
+              variant="outline"
+              onClick={() => window.api.mediaToggleFullscreen()}
+              aria-label={t('actions.fullscreen')}
+              title={t('actions.fullscreen')}
+            >
+              <Maximize />
+            </Button>
+          )
+        }
+      />
     </div>
   )
 }
@@ -216,12 +282,7 @@ const LocalMediaPlayer = ({ src, mediaType }: { src: string; mediaType: 'audio' 
   return (
     <div className="space-y-2">
       {mediaType === 'audio' && (
-        <>
-          <audio ref={audioRef} src={src} crossOrigin={mediaCrossOrigin(src)} preload="auto" />
-          <div className="h-20 rounded border border-border bg-muted/30 overflow-hidden">
-            <AudioVisualizer audioRef={audioRef} />
-          </div>
-        </>
+        <audio ref={audioRef} src={src} crossOrigin={mediaCrossOrigin(src)} preload="auto" />
       )}
       {mediaType === 'video' && (
         <video
@@ -232,45 +293,18 @@ const LocalMediaPlayer = ({ src, mediaType }: { src: string; mediaType: 'audio' 
           className="max-w-full max-h-[200px] rounded"
         />
       )}
-      <div className="flex gap-1">
-        <Button size="sm" variant="outline" onClick={toggle}>
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        </Button>
-        <Button size="sm" variant="outline" onClick={stop}>
-          <Square className="h-4 w-4" />
-        </Button>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground tabular-nums w-9 text-right">
-          {formatTime(currentTime)}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={duration || 0}
-          step={0.1}
-          value={currentTime}
-          onChange={handleSeek}
-          onPointerDown={startDrag}
-          onPointerUp={stopDrag}
-          className="flex-1 h-1.5 accent-primary cursor-pointer"
-        />
-        <span className="text-xs text-muted-foreground tabular-nums w-9">
-          {formatTime(duration)}
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Volume2 className="h-4 w-4 text-muted-foreground shrink-0" />
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={volume}
-          onChange={handleVolume}
-          className="w-full h-1.5 accent-primary cursor-pointer"
-        />
-      </div>
+      <TransportRow
+        playing={playing}
+        onToggle={toggle}
+        onStop={stop}
+        currentTime={currentTime}
+        duration={duration}
+        onSeek={handleSeek}
+        volume={volume}
+        onVolume={handleVolume}
+        onDragStart={startDrag}
+        onDragEnd={stopDrag}
+      />
     </div>
   )
 }
