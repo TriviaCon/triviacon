@@ -1,4 +1,4 @@
-import { GamePhase } from '@shared/types/state'
+import { GamePhase, type GameState } from '@shared/types/state'
 
 /**
  * Phases in which a previewed question can be revealed onto the game screen.
@@ -28,4 +28,61 @@ export function resolveQuestionClick(
     return { type: 'show', id: clickedId }
   }
   return { type: 'select', id: selectedQuestionId === clickedId ? null : clickedId }
+}
+
+export type StageDescription =
+  | { kind: 'idle' }
+  | { kind: 'splash' }
+  | { kind: 'categories' }
+  | { kind: 'questions'; categoryName: string | null }
+  | {
+      kind: 'question'
+      questionId: number
+      categoryName: string | null
+      questionNumber: number | null
+      answerRevealed: boolean
+    }
+  | { kind: 'ranking'; final: boolean }
+
+type StageInput = Pick<
+  GameState,
+  | 'phase'
+  | 'categories'
+  | 'currentCategoryId'
+  | 'categoryQuestions'
+  | 'activeQuestion'
+  | 'questionCategoryMap'
+  | 'rankingMode'
+>
+
+/** What the audience is looking at right now, in terms the host can read at a glance. */
+export function describeStage(state: StageInput): StageDescription {
+  const categoryName = (id: number | null | undefined): string | null =>
+    state.categories.find((c) => c.id === id)?.name ?? null
+
+  switch (state.phase) {
+    case GamePhase.Splash:
+      return { kind: 'splash' }
+    case GamePhase.Categories:
+      return { kind: 'categories' }
+    case GamePhase.Questions:
+      return { kind: 'questions', categoryName: categoryName(state.currentCategoryId) }
+    case GamePhase.Question: {
+      const active = state.activeQuestion
+      if (!active) return { kind: 'questions', categoryName: categoryName(state.currentCategoryId) }
+      const id = active.question.id
+      const index = state.categoryQuestions.findIndex((q) => q.id === id)
+      return {
+        kind: 'question',
+        questionId: id,
+        categoryName: categoryName(state.questionCategoryMap[id] ?? state.currentCategoryId),
+        questionNumber: index === -1 ? null : index + 1,
+        answerRevealed: active.answerRevealed
+      }
+    }
+    case GamePhase.Ranking:
+      return { kind: 'ranking', final: state.rankingMode === 'final' }
+    default:
+      return { kind: 'idle' }
+  }
 }

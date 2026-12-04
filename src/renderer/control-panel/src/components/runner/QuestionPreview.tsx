@@ -43,7 +43,8 @@ const QuestionPreview = ({
   onToggleListOption,
   used,
   onUse,
-  onShowOnScreen
+  onShowOnScreen,
+  onScreen
 }: {
   question: Question
   answerOptions: AnswerOption[]
@@ -56,6 +57,7 @@ const QuestionPreview = ({
   used: boolean
   onUse: () => void
   onShowOnScreen: (() => void) | null
+  onScreen: boolean
 }) => {
   const { t } = useTranslation()
   const mediaSrc = mediaUrl(question.media)
@@ -64,17 +66,25 @@ const QuestionPreview = ({
   const type = question.type
 
   return (
-    <div className="space-y-3">
-      {onShowOnScreen && (
-        <Button
-          className="w-full"
-          onClick={onShowOnScreen}
-        >
-          <Eye className="mr-2 h-4 w-4" />
-          {t('runner.showOnScreen')}
-        </Button>
-      )}
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* The pane says which it is: something being prepared, or the thing the
+          audience is looking at. Colour backs the words up, never replaces them. */}
+      <div
+        className={cn(
+          'shrink-0 border-b px-4 py-2 text-xs font-bold uppercase tracking-wide',
+          !onScreen && 'border-dashed border-border text-muted-foreground',
+          onScreen && !answerRevealed && 'border-success bg-success text-success-foreground',
+          onScreen && answerRevealed && 'border-warning bg-warning text-warning-foreground'
+        )}
+      >
+        {!onScreen
+          ? t('runner.previewNotOnScreen')
+          : answerRevealed
+            ? t('runner.onScreenAnswerRevealed')
+            : t('runner.onScreenAnswerHidden')}
+      </div>
 
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
       <RichText
         html={question.text}
         className="text-xl font-semibold [&_p]:m-0 [&_p+p]:mt-1"
@@ -189,25 +199,36 @@ const QuestionPreview = ({
           </div>
         </div>
 
-        {/* Both are states of the question, so they read as pressed or not
-            rather than as a switch with a Yes/No caption beside it. */}
-        <div className="grid grid-cols-2 gap-2">
-          <Toggle
-            variant="outline"
-            pressed={used}
-            onPressedChange={onUse}
-            className="w-full"
-          >
-            <CheckCircle2 /> {t('runner.used')}
-          </Toggle>
+      </div>
+      </div>
+
+      {/* The per-question actions stay pinned so they never scroll away under
+          the media. Reveal and Used are states of the question, so they read
+          as pressed or not. */}
+      <div className="shrink-0 space-y-2 border-t border-border bg-card p-3">
+        {onShowOnScreen && (
+          <Button className="h-11 w-full text-base" onClick={onShowOnScreen}>
+            <Eye className="mr-2 h-4 w-4" />
+            {t('runner.showOnScreen')}
+          </Button>
+        )}
+        <div className="grid grid-cols-[2fr_1fr] gap-2">
           <Toggle
             variant="outline"
             pressed={answerRevealed}
             onPressedChange={onRevealAnswer}
-            className="w-full"
+            className={cn('w-full', onScreen && 'h-11 text-base')}
           >
             {answerRevealed ? <Eye /> : <EyeOff />}
             {answerRevealed ? t('runner.revealed') : t('runner.reveal')}
+          </Toggle>
+          <Toggle
+            variant="outline"
+            pressed={used}
+            onPressedChange={onUse}
+            className={cn('w-full', onScreen && 'h-11')}
+          >
+            <CheckCircle2 /> {t('runner.used')}
           </Toggle>
         </div>
       </div>

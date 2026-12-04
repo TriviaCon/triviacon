@@ -53,7 +53,14 @@ function RunnerCategorySidebar({
               onClick={() => onClick(cat.id)}
             >
               <span className="flex-1 truncate">{cat.name}</span>
-              {isLive && <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />}
+              {isLive && (
+                <span
+                  className="h-2 w-2 rounded-full bg-success shrink-0"
+                  role="img"
+                  aria-label={t('runner.onScreen')}
+                  title={t('runner.onScreen')}
+                />
+              )}
               <span className="text-xs shrink-0 tabular-nums text-muted-foreground">
                 {cat.questionCount}
               </span>
@@ -110,6 +117,7 @@ const PreviewColumn = ({
       used={usedQuestions.includes(id)}
       onUse={() => window.api.markUsed(id)}
       onShowOnScreen={canShow ? () => window.api.showQuestion(id) : null}
+      onScreen={isActiveOnScreen && phase === GamePhase.Question}
     />
   )
 }
@@ -196,8 +204,28 @@ export const RunnerView = () => {
   // a reveal clears the selection — so it never snaps back to "all categories".
   const listCategoryId = selectedCategoryId ?? currentCategoryId
 
+  const onScreenQuestionId =
+    phase === GamePhase.Question ? (activeQuestion?.question.id ?? null) : null
+  const showableQuestionId =
+    selectedQuestionId !== null &&
+    selectedQuestionId !== onScreenQuestionId &&
+    canRevealQuestions(phase)
+      ? selectedQuestionId
+      : null
+
+  // Scores stay reachable while the standings are up: a late correction or a
+  // bonus point shouldn't mean leaving the Ranking screen to make it.
   if (phase === GamePhase.Ranking) {
-    return <RankingModule />
+    return (
+      <div className="w-full h-full flex overflow-hidden">
+        <div className="w-112 shrink-0 border-r border-border overflow-y-auto p-3">
+          <TeamTable />
+        </div>
+        <div className="flex-1 min-w-0">
+          <RankingModule />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -227,6 +255,9 @@ export const RunnerView = () => {
               selectedCategoryId={listCategoryId}
               activeQuestionId={stickyPreviewId}
               usedQuestions={usedQuestions}
+              onScreenQuestionId={onScreenQuestionId}
+              showableQuestionId={showableQuestionId}
+              onShow={(id) => window.api.showQuestion(id)}
               onSelect={handleQuestionClick}
             />
           )}
@@ -234,7 +265,7 @@ export const RunnerView = () => {
 
         {/* Question preview */}
         {stickyPreviewId !== null && (
-          <div className="w-[420px] shrink-0 overflow-y-auto p-4 border-l border-border">
+          <div className="w-[420px] shrink-0 flex flex-col overflow-hidden border-l border-border">
             <PreviewColumn
               id={stickyPreviewId}
               phase={phase}
