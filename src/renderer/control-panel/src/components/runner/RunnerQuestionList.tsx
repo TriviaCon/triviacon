@@ -3,20 +3,9 @@ import { Eye, FileAudio, FileVideo, Image } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { cn } from '@renderer/lib/utils'
 import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
-import type { Category, Question, QuestionType } from '@shared/types/quiz'
+import type { Category, Question } from '@shared/types/quiz'
+import { QuestionTypeBadge } from '@renderer/components/ui/question-type-badge'
 import { detectMediaType } from '@shared/media'
-
-const TYPE_LABELS: Record<QuestionType, string> = {
-  'multiple-choice': 'Multi',
-  'single-answer': 'Single',
-  'list': 'List',
-}
-
-const TYPE_CLASSES: Record<QuestionType, string> = {
-  'multiple-choice': 'bg-blue-100 text-blue-700 border-blue-200',
-  'single-answer': 'bg-green-100 text-green-700 border-green-200',
-  'list': 'bg-purple-100 text-purple-700 border-purple-200',
-}
 
 function MediaIcon({ media }: { media: string | null }) {
   const type = detectMediaType(media)
@@ -48,7 +37,7 @@ function QuestionCard({
   return (
     <div
       className={cn(
-        'flex items-stretch gap-3 rounded-md border p-3 text-sm cursor-pointer transition-colors select-none',
+        'flex flex-col @min-[22rem]:flex-row @min-[22rem]:items-stretch rounded-md border text-sm transition-colors',
         isOnScreen
           ? 'border-success bg-success/10'
           : isActive
@@ -56,42 +45,39 @@ function QuestionCard({
             : 'border-border bg-card hover:border-primary/40 hover:bg-accent/40',
         isUsed && !isActive && !isOnScreen && 'opacity-40'
       )}
-      onClick={onClick}
     >
-      <span className={cn('text-2xl font-bold tabular-nums shrink-0 leading-none pt-0.5', isUsed ? 'text-muted-foreground/40' : 'text-muted-foreground')}>
-        #{index + 1}
-      </span>
-      <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
-        <div
-          className={cn(
-            'text-sm leading-snug line-clamp-2 [&_p]:m-0 [&_strong]:font-semibold [&_em]:italic [&_u]:underline',
-            isUsed && 'line-through'
-          )}
-          dangerouslySetInnerHTML={{ __html: question.text || '&nbsp;' }}
-        />
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className={cn('inline-flex items-center rounded-full border px-1.5 py-0 text-[10px] font-medium', TYPE_CLASSES[question.type])}>
-            {TYPE_LABELS[question.type]}
+      {/* The card body is the button. Show on Screen sits beside it rather than
+          inside it, since a button can't hold another button. */}
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={isActive}
+        className="flex min-w-0 flex-1 items-stretch gap-3 rounded-md p-3 text-left outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <span className={cn('text-2xl font-bold tabular-nums shrink-0 leading-none pt-0.5', isUsed ? 'text-muted-foreground/40' : 'text-muted-foreground')}>
+          #{index + 1}
+        </span>
+        <span className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+          <span
+            className={cn(
+              'text-sm leading-snug line-clamp-2 [&_p]:m-0 [&_strong]:font-semibold [&_em]:italic [&_u]:underline',
+              isUsed && 'line-through'
+            )}
+            dangerouslySetInnerHTML={{ __html: question.text || '&nbsp;' }}
+          />
+          <span className="flex items-center gap-2 flex-wrap">
+            <QuestionTypeBadge type={question.type} />
+            <MediaIcon media={question.media} />
           </span>
-          <MediaIcon media={question.media} />
-        </div>
-      </div>
-      {/* Clicking the card a second time still shows it; the button just makes
-          that second step visible instead of something the host has to know. */}
+        </span>
+      </button>
       {onShow && (
-        <Button
-          size="sm"
-          className="shrink-0 self-center"
-          onClick={(e) => {
-            e.stopPropagation()
-            onShow()
-          }}
-        >
+        <Button size="sm" className="mx-3 mb-3 shrink-0 self-start @min-[22rem]:mb-0 @min-[22rem]:ml-0 @min-[22rem]:self-center" onClick={onShow}>
           <Eye /> {t('runner.showOnScreen')}
         </Button>
       )}
       {isOnScreen && (
-        <span className="inline-flex shrink-0 items-center gap-1.5 self-center rounded-full border border-success px-2 py-0.5 text-xs font-semibold text-success">
+        <span className="mx-3 mb-3 inline-flex shrink-0 items-center gap-1.5 self-start @min-[22rem]:mb-0 @min-[22rem]:ml-0 @min-[22rem]:self-center rounded-full border border-success px-2 py-0.5 text-xs font-semibold text-success">
           <span className="h-1.5 w-1.5 rounded-full bg-success" />
           {t('runner.onScreen')}
         </span>
@@ -132,7 +118,7 @@ function CategorySection({
           {remaining}/{questions.length}
         </span>
       </h3>
-      <div className="space-y-1.5">
+      <div className="@container space-y-1.5">
         {questions.map((q, i) => (
           <QuestionCard
             key={q.id}

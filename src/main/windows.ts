@@ -20,6 +20,11 @@ export function createControlPanelWindow(): BrowserWindow {
   controlPanelWindow = new BrowserWindow({
     width: 1920,
     height: 1080,
+    // Below this the runner's question list (between the fixed team, category
+    // and preview columns) narrows past usefulness; 1366×768 is the smallest
+    // common laptop screen, so the floor never exceeds a typical display.
+    minWidth: 1366,
+    minHeight: 720,
     title: 'TriviaCON — Control Panel',
     autoHideMenuBar: true,
     webPreferences: {

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Image, LayoutGrid, List, MessageCircleQuestion, Trophy } from 'lucide-react'
 import { ToggleGroup, ToggleGroupItem } from '@renderer/components/ui/toggle-group'
 import { useGameState } from '@renderer/hooks/useGameState'
+import { TruncatedText } from '@renderer/components/ui/truncated-text'
 import { GamePhase } from '@shared/types/state'
 import { describeStage, type StageDescription } from './runnerActions'
 
@@ -106,12 +107,10 @@ export function StageBar() {
         <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t('runner.stage.now')}
         </div>
-        <div
-          className={live ? 'truncate text-sm font-semibold' : 'truncate text-sm text-muted-foreground'}
-          title={label}
-        >
-          {label}
-        </div>
+        <TruncatedText
+          text={label}
+          className={live ? 'text-sm font-semibold' : 'text-sm text-muted-foreground'}
+        />
       </div>
     </div>
   )

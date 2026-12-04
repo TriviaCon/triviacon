@@ -5,6 +5,7 @@ import { detectMediaType } from '@shared/media'
 import { mediaUrl, mediaCrossOrigin } from '@shared/mediaUrl'
 import type { MediaPlaybackState } from '@shared/types/ipc'
 import { Button } from '@renderer/components/ui/button'
+import { Hint } from '@renderer/components/ui/hint'
 import { cn } from '@renderer/lib/utils'
 
 function formatTime(seconds: number): string {
@@ -45,24 +46,21 @@ const TransportRow = ({
   const { t } = useTranslation()
   return (
     <div className="flex items-center gap-1.5">
-      <Button
-        size="icon-sm"
-        variant="outline"
-        onClick={onToggle}
-        aria-label={playing ? t('media.pause') : t('media.play')}
-        title={playing ? t('media.pause') : t('media.play')}
-      >
-        {playing ? <Pause /> : <Play />}
-      </Button>
-      <Button
-        size="icon-sm"
-        variant="outline"
-        onClick={onStop}
-        aria-label={t('media.stop')}
-        title={t('media.stop')}
-      >
-        <Square />
-      </Button>
+      <Hint label={playing ? t('media.pause') : t('media.play')}>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          onClick={onToggle}
+          aria-label={playing ? t('media.pause') : t('media.play')}
+        >
+          {playing ? <Pause /> : <Play />}
+        </Button>
+      </Hint>
+      <Hint label={t('media.stop')}>
+        <Button size="icon-sm" variant="outline" onClick={onStop} aria-label={t('media.stop')}>
+          <Square />
+        </Button>
+      </Hint>
       <span className="w-9 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
         {formatTime(currentTime)}
       </span>
@@ -184,15 +182,16 @@ export const MediaControls = ({
         extra={
           mediaType === 'video' &&
           showFullscreen && (
-            <Button
-              size="icon-sm"
-              variant="outline"
-              onClick={() => window.api.mediaToggleFullscreen()}
-              aria-label={t('actions.fullscreen')}
-              title={t('actions.fullscreen')}
-            >
-              <Maximize />
-            </Button>
+            <Hint label={t('actions.fullscreen')}>
+              <Button
+                size="icon-sm"
+                variant="outline"
+                onClick={() => window.api.mediaToggleFullscreen()}
+                aria-label={t('actions.fullscreen')}
+              >
+                <Maximize />
+              </Button>
+            </Hint>
           )
         }
       />
@@ -367,7 +366,7 @@ export function MediaPreview({
     return (
       <div className={cn('flex items-center gap-2 text-sm text-muted-foreground', className)}>
         {mediaType === 'video' ? (
-          <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+          <CheckCircle className="h-4 w-4 text-success shrink-0" />
         ) : (
           <Music className="h-4 w-4 shrink-0" />
         )}

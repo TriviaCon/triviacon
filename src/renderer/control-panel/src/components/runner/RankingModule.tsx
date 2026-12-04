@@ -69,7 +69,7 @@ function StandingsTable({
                 </div>
               )}
               {row.tiebroken && (
-                <span className="mt-0.5 flex items-center gap-1 text-xs text-amber-600">
+                <span className="mt-0.5 flex items-center gap-1 text-xs text-warning">
                   <Swords className="h-3 w-3" />
                   {t('runner.tiebreakerResolved')}
                 </span>
@@ -91,8 +91,8 @@ function TiebreakerPanel({ teams }: { teams: Team[] }) {
   const sorted = [...teams].sort((a, b) => b.tiebreakScore - a.tiebreakScore)
 
   return (
-    <div className="w-full rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 space-y-3">
-      <div className="flex items-center gap-2 text-amber-600 font-semibold">
+    <div className="w-full rounded-lg border border-warning/40 bg-warning/5 p-4 space-y-3">
+      <div className="flex items-center gap-2 text-warning font-semibold">
         <Swords className="h-5 w-5" />
         {t('runner.tiebreakerActive')}
       </div>
@@ -156,7 +156,7 @@ export function RankingModule() {
           {tableBlock}
           <Button
             size="lg"
-            className="self-center text-2xl font-bold px-16 py-8 h-auto bg-amber-500 hover:bg-amber-400 text-white shadow-lg"
+            className="self-center text-2xl font-bold px-16 py-8 h-auto bg-warning hover:bg-warning/90 text-warning-foreground shadow-lg"
             onClick={() => setFinishConfirm(true)}
             disabled={teams.length === 0}
           >
@@ -261,7 +261,7 @@ export function RankingModule() {
                   {t('runner.stepBack')}
                 </Button>
                 <Button
-                  className={cn('flex-1', nextIsWinner && 'bg-amber-500 hover:bg-amber-400 text-white')}
+                  className={cn('flex-1', nextIsWinner && 'bg-warning hover:bg-warning/90 text-warning-foreground')}
                   disabled={allRevealed}
                   onClick={handleRevealNext}
                 >

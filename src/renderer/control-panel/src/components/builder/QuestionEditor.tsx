@@ -23,6 +23,7 @@ import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Button } from '@renderer/components/ui/button'
+import { Hint } from '@renderer/components/ui/hint'
 import { Label } from '@renderer/components/ui/label'
 import { Switch } from '@renderer/components/ui/switch'
 import { Card, CardContent } from '@renderer/components/ui/card'
@@ -132,14 +133,16 @@ const AnswerOptionRow = ({
         <GripVertical className="h-4 w-4" />
       </span>
       {withCorrect && (
-        <input
-          type="radio"
-          name={`correct-answer-${option.questionId}`}
-          checked={option.correct}
-          onChange={onToggleCorrect}
-          className="h-4 w-4 border-input mt-2.5"
-          title={t('builder.correctAnswer')}
-        />
+        <Hint label={t('builder.correctAnswer')}>
+          <input
+            type="radio"
+            name={`correct-answer-${option.questionId}`}
+            checked={option.correct}
+            onChange={onToggleCorrect}
+            aria-label={`${t('builder.correctAnswer')} ${label}`}
+            className="h-4 w-4 border-input mt-2.5"
+          />
+        </Hint>
       )}
       <Label className="font-semibold shrink-0 mt-2">{label}</Label>
       <RichTextEditor
@@ -151,16 +154,17 @@ const AnswerOptionRow = ({
         autoFocus={autoFocus}
         onEnter={onEnter}
       />
-      <Button
-        variant="outline"
-        size="icon"
-        className="h-8 w-8 shrink-0 mt-1 text-destructive border-destructive/50 hover:bg-destructive/10"
-        onClick={onDelete}
-        title={t('builder.deleteAnswer')}
-        aria-label={t('builder.deleteAnswer')}
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
+      <Hint label={t('builder.deleteAnswer')}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-8 w-8 shrink-0 mt-1 text-destructive border-destructive/50 hover:bg-destructive/10"
+          onClick={onDelete}
+          aria-label={`${t('builder.deleteAnswer')} ${label}`}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </Hint>
     </div>
   )
 }
@@ -359,7 +363,7 @@ const QuestionEditor = ({
           </Button>
         </div>
         {withCorrect && multipleChoiceInvalid && (
-          <p className="flex items-center gap-1.5 text-xs text-amber-600 mb-2">
+          <p className="flex items-center gap-1.5 text-xs text-warning mb-2">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             {t('builder.multipleChoiceInvalidWarning')}
           </p>
@@ -403,42 +407,41 @@ const QuestionEditor = ({
             ? t('builder.questionPosition', { number: position + 1, total: siblingIds.length })
             : t('builder.question')}
         </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={prevId === null}
-          onClick={() => prevId !== null && onNavigate(prevId)}
-          title={t('builder.previousQuestion')}
-          aria-label={t('builder.previousQuestion')}
-        >
-          <ChevronUp />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={nextId === null}
-          onClick={() => nextId !== null && onNavigate(nextId)}
-          title={t('builder.nextQuestion')}
-          aria-label={t('builder.nextQuestion')}
-        >
-          <ChevronDown />
-        </Button>
+        <Hint label={t('builder.previousQuestion')}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={prevId === null}
+            onClick={() => prevId !== null && onNavigate(prevId)}
+            aria-label={t('builder.previousQuestion')}
+          >
+            <ChevronUp />
+          </Button>
+        </Hint>
+        <Hint label={t('builder.nextQuestion')}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={nextId === null}
+            onClick={() => nextId !== null && onNavigate(nextId)}
+            aria-label={t('builder.nextQuestion')}
+          >
+            <ChevronDown />
+          </Button>
+        </Hint>
         <div className="flex-1" />
         <Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
           <Copy /> {t('builder.duplicateQuestion')}
         </Button>
         {onDelete && (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                title={t('builder.moreActions')}
-                aria-label={t('builder.moreActions')}
-              >
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
+            <Hint label={t('builder.moreActions')}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-sm" aria-label={t('builder.moreActions')}>
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+            </Hint>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
                 variant="destructive"
@@ -456,18 +459,19 @@ const QuestionEditor = ({
       <div className="space-y-1">
         <div className="flex items-center justify-between">
           <Label>{t('builder.question')}</Label>
-          <span
-            className={`text-xs tabular-nums ${
-              questionLength >= 300
-                ? 'text-red-500'
-                : questionLength >= 200
-                  ? 'text-amber-500'
-                  : 'text-muted-foreground'
-            }`}
-            title={t('builder.questionLengthHint')}
-          >
-            {questionLength}
-          </span>
+          <Hint label={t('builder.questionLengthHint')}>
+            <span
+              className={`text-xs tabular-nums ${
+                questionLength >= 300
+                  ? 'text-destructive'
+                  : questionLength >= 200
+                    ? 'text-warning'
+                    : 'text-muted-foreground'
+              }`}
+            >
+              {questionLength}
+            </span>
+          </Hint>
         </div>
         {/* A fresh question opens ready to type into. */}
         <RichTextEditor
@@ -525,6 +529,7 @@ const QuestionEditor = ({
                     size="sm"
                     variant="outline"
                     className="text-destructive border-destructive/50 hover:bg-destructive/10"
+                    aria-label={t('builder.removeMedia')}
                     onClick={async () => {
                       await window.api.mediaRemoveFile(id)
                       refetchQuestion()
@@ -610,6 +615,7 @@ const QuestionEditor = ({
                     size="sm"
                     variant="outline"
                     className="text-destructive border-destructive/50 hover:bg-destructive/10"
+                    aria-label={t('builder.removeAnswerMedia')}
                     onClick={async () => {
                       await window.api.answerMediaRemoveFile(id)
                       refetchQuestion()

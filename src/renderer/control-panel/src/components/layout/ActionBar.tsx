@@ -14,6 +14,7 @@ import {
   Loader2
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { Hint } from '@renderer/components/ui/hint'
 import { Toggle } from '@renderer/components/ui/toggle'
 import { Separator } from '@renderer/components/ui/separator'
 import {
@@ -118,7 +119,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
                 className="rounded-r-none bg-success text-success-foreground hover:bg-success/90"
                 disabled={!quizFilePath}
                 onClick={handleSave}
-                title={hint(t('actions.saveQuiz'), SHORTCUTS.save)}
               >
                 <Save />
                 {t('actions.saveQuiz')}
@@ -127,17 +127,18 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
                 </kbd>
               </Button>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    size="icon"
-                    className="rounded-l-none border-l border-success-foreground/25 bg-success text-success-foreground hover:bg-success/90"
-                    disabled={!quizFilePath}
-                    title={t('actions.saveAs')}
-                    aria-label={t('actions.saveAs')}
-                  >
-                    <ChevronDown />
-                  </Button>
-                </DropdownMenuTrigger>
+                <Hint label={hint(t('actions.saveAs'), SHORTCUTS.saveAs)}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="icon"
+                      className="rounded-l-none border-l border-success-foreground/25 bg-success text-success-foreground hover:bg-success/90"
+                      disabled={!quizFilePath}
+                      aria-label={t('actions.saveAs')}
+                    >
+                      <ChevronDown />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </Hint>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={handleSaveAs}>
                     <Save /> {t('actions.saveAs')}
@@ -153,20 +154,16 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
           <GroupRule />
 
           <Group>
-            <Button
-              variant="outline"
-              onClick={() => setPending('new')}
-              title={hint(t('actions.newQuiz'), SHORTCUTS.newQuiz)}
-            >
-              <FilePlus /> {t('actions.newQuiz')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setPending('load')}
-              title={hint(t('actions.loadQuiz'), SHORTCUTS.openQuiz)}
-            >
-              <Upload /> {t('actions.loadQuiz')}
-            </Button>
+            <Hint label={hint(t('actions.newQuiz'), SHORTCUTS.newQuiz)}>
+              <Button variant="outline" onClick={() => setPending('new')}>
+                <FilePlus /> {t('actions.newQuiz')}
+              </Button>
+            </Hint>
+            <Hint label={hint(t('actions.loadQuiz'), SHORTCUTS.openQuiz)}>
+              <Button variant="outline" onClick={() => setPending('load')}>
+                <Upload /> {t('actions.loadQuiz')}
+              </Button>
+            </Hint>
           </Group>
 
           <GroupRule />
@@ -212,7 +209,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
               <Monitor /> {t('actions.openScreen')}
             </Button>
             {gameStarted ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-success/50 bg-success/10 px-3 text-sm font-semibold text-success">
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-success/50 bg-success/10 px-3 text-sm font-semibold text-success">
                 <span className="h-2 w-2 rounded-full bg-success" /> {t('runner.live')}
               </span>
             ) : (

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 import {
   DndContext,
   DragEndEvent,
@@ -16,10 +16,27 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ChevronRight, GripVertical, Lock, Unlock, UserPlus, UserX } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  Lock,
+  MoreHorizontal,
+  Pencil,
+  Unlock,
+  UserPlus,
+  UserX
+} from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Input } from '@renderer/components/ui/input'
+import { Toggle } from '@renderer/components/ui/toggle'
 import { TruncatedText } from '@renderer/components/ui/truncated-text'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@renderer/components/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -32,6 +49,8 @@ import { useGameState } from '@renderer/hooks/useGameState'
 import { cn } from '@renderer/lib/utils'
 import type { Team } from '@shared/types/quiz'
 import { formatScore } from '@shared/ranking'
+
+const STEPS = [-1, -0.5, 0.5, 1] as const
 
 // ── Sortable row ────────────────────────────────────────────────
 
@@ -60,7 +79,8 @@ function SortableTeamRow({
   onEditSave: () => void
   onDeleteRequest: () => void
 }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const renameChosen = useRef(false)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: team.id,
     disabled: locked
@@ -72,12 +92,15 @@ function SortableTeamRow({
     opacity: isDragging ? 0.5 : 1
   }
 
+  const stepLabel = (step: number) =>
+    `${step > 0 ? '+' : '−'}${Math.abs(step) === 0.5 ? '½' : '1'}`
+
   return (
     <TableRow
       ref={setNodeRef}
       style={style}
       className={cn(
-        isTiebreaker ? 'bg-amber-400/20' : isCurrent && 'bg-primary/10',
+        isTiebreaker ? 'bg-warning/20' : isCurrent && 'bg-primary/10',
         isCurrent && 'font-semibold'
       )}
     >
@@ -105,7 +128,8 @@ function SortableTeamRow({
             }}
             onBlur={onEditSave}
             autoFocus
-            className="h-7"
+            aria-label={t('runner.renameTeam')}
+            className="h-8"
           />
         ) : (
           <TruncatedText
@@ -116,25 +140,72 @@ function SortableTeamRow({
         )}
       </TableCell>
       <TableCell>
+        {/* Sized for a trackpad in a dim room; nothing destructive sits beside +1. */}
         <div className="flex items-center justify-between gap-0.5">
-          <Button variant="outline" size="sm" className="h-6 w-8 text-xs" onClick={() => window.api.updateScore(team.id, -1)}>-1</Button>
-          <Button variant="outline" size="sm" className="h-6 w-7 text-xs" onClick={() => window.api.updateScore(team.id, -0.5)}>-½</Button>
+          {STEPS.slice(0, 2).map((step) => (
+            <Button
+              key={step}
+              variant="outline"
+              size="sm"
+              className="h-8 w-8 px-0 text-xs"
+              onClick={() => window.api.updateScore(team.id, step)}
+              aria-label={`${team.name} ${stepLabel(step)}`}
+            >
+              {stepLabel(step)}
+            </Button>
+          ))}
           <span className="min-w-9 text-center font-medium tabular-nums">
             {formatScore(team.score, i18n.language)}
           </span>
-          <Button variant="outline" size="sm" className="h-6 w-7 text-xs" onClick={() => window.api.updateScore(team.id, 0.5)}>+½</Button>
-          <Button variant="outline" size="sm" className="h-6 w-8 text-xs" onClick={() => window.api.updateScore(team.id, 1)}>+1</Button>
+          {STEPS.slice(2).map((step) => (
+            <Button
+              key={step}
+              variant="outline"
+              size="sm"
+              className="h-8 w-8 px-0 text-xs"
+              onClick={() => window.api.updateScore(team.id, step)}
+              aria-label={`${team.name} ${stepLabel(step)}`}
+            >
+              {stepLabel(step)}
+            </Button>
+          ))}
         </div>
       </TableCell>
-      <TableCell className="text-center">
-        <Button
-          variant="outline"
-          size="icon"
-          className="h-7 w-7 text-destructive border-destructive/50 hover:bg-destructive/10"
-          onClick={onDeleteRequest}
-        >
-          <UserX className="h-4 w-4" />
-        </Button>
+      <TableCell className="w-10 text-center">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('runner.teamActions', { name: team.name })}
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            // Closing the menu returns focus to its button, which would blur the
+            // rename field the moment it opens, and blur saves.
+            onCloseAutoFocus={(e) => {
+              if (renameChosen.current) {
+                e.preventDefault()
+                renameChosen.current = false
+              }
+            }}
+          >
+            <DropdownMenuItem
+              onClick={() => {
+                renameChosen.current = true
+                onEditStart()
+              }}
+            >
+              <Pencil /> {t('runner.renameTeam')}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={onDeleteRequest}>
+              <UserX /> {t('runner.removeTeam')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </TableCell>
     </TableRow>
   )
@@ -151,6 +222,7 @@ const TeamTable = () => {
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null)
   const [editingTeamName, setEditingTeamName] = useState('')
   const [deletingTeam, setDeletingTeam] = useState<{ id: string; name: string } | null>(null)
+  const [nameTaken, setNameTaken] = useState(false)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
@@ -171,7 +243,7 @@ const TeamTable = () => {
     const data = new FormData(form)
     const name = data.get('teamName') as string
     if (teams.some((tm) => tm.name.toLowerCase() === name.toLowerCase())) {
-      alert(t('runner.teamExists'))
+      setNameTaken(true)
       return
     }
     window.api.addTeam(name)
@@ -197,25 +269,41 @@ const TeamTable = () => {
             {t('runner.round')}
             <span className="ml-1.5 font-bold text-foreground tabular-nums text-base">{round}</span>
           </span>
-          <Button
+          <Toggle
+            variant="outline"
             size="sm"
-            variant={teamOrderLocked ? 'default' : 'outline'}
-            className="h-7 gap-1"
-            onClick={() => window.api.setTeamOrderLocked(!teamOrderLocked)}
-            title={teamOrderLocked ? t('runner.unlockOrder') : t('runner.lockOrder')}
+            pressed={teamOrderLocked}
+            onPressedChange={(locked) => window.api.setTeamOrderLocked(locked)}
           >
-            {teamOrderLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-            {teamOrderLocked ? t('runner.unlockOrder') : t('runner.lockOrder')}
-          </Button>
+            {teamOrderLocked ? <Lock /> : <Unlock />}
+            {t('runner.orderLocked')}
+          </Toggle>
         </div>
       </div>
 
       {/* Add team */}
-      <form className="flex items-center gap-1" onSubmit={handleAddTeam}>
-        <Input type="text" name="teamName" placeholder={t('runner.teamName')} aria-label={t('runner.teamName')} required className="h-8 flex-1" />
-        <Button type="submit" size="sm">
-          <UserPlus className="mr-1 h-4 w-4" /> {t('actions.add')}
-        </Button>
+      <form className="flex flex-col gap-1" onSubmit={handleAddTeam}>
+        <div className="flex items-center gap-1">
+          <Input
+            type="text"
+            name="teamName"
+            placeholder={t('runner.teamName')}
+            aria-label={t('runner.teamName')}
+            aria-invalid={nameTaken}
+            aria-describedby={nameTaken ? 'team-name-taken' : undefined}
+            onChange={() => setNameTaken(false)}
+            required
+            className="h-8 flex-1"
+          />
+          <Button type="submit" size="sm">
+            <UserPlus className="mr-1 h-4 w-4" /> {t('actions.add')}
+          </Button>
+        </div>
+        {nameTaken && (
+          <p id="team-name-taken" role="alert" className="text-xs text-destructive">
+            {t('runner.teamExists')}
+          </p>
+        )}
       </form>
 
       {/* Current team bar */}
@@ -244,8 +332,10 @@ const TeamTable = () => {
               <TableRow>
                 <TableHead className="w-8">{teamOrderLocked ? '#' : ''}</TableHead>
                 <TableHead>{t('runner.teamName')}</TableHead>
-                <TableHead className="w-44 text-center">{t('runner.score')}</TableHead>
-                <TableHead className="text-center w-12">{t('actions.delete')}</TableHead>
+                <TableHead className="w-48 text-center">{t('runner.score')}</TableHead>
+                <TableHead className="w-10">
+                  <span className="sr-only">{t('runner.teamActionsHeader')}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

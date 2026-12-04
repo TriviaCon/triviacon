@@ -14,6 +14,7 @@ import {
   DialogTitle
 } from '@renderer/components/ui/dialog'
 import { cn } from '@renderer/lib/utils'
+import { Hint } from '@renderer/components/ui/hint'
 import { useAddCategoryMutation } from '@renderer/hooks/useAddCategoryMutation'
 import { useDeleteCategoryMutation } from '@renderer/hooks/useDeleteCategoryMutation'
 import type { Category } from '@shared/types/quiz'
@@ -101,24 +102,22 @@ function CategoryItem({
         ref={setNodeRef}
         style={style}
         className={cn(
-          'group relative flex items-center gap-1 rounded-md px-2 py-1.5 text-sm cursor-pointer transition-colors select-none',
+          'group relative flex items-center gap-1 rounded-md px-2 text-sm transition-colors select-none',
           isActive && 'bg-primary text-primary-foreground',
           !isActive && 'hover:bg-accent',
           isDragging && 'opacity-40'
         )}
-        onClick={() => !editing && onSelect()}
       >
         <span
           {...attributes}
           {...listeners}
           className="cursor-grab opacity-30 group-hover:opacity-60 shrink-0"
-          onClick={(e) => e.stopPropagation()}
         >
           <GripVertical className="h-3.5 w-3.5" />
         </span>
 
         {editing ? (
-          <div className="flex items-center gap-1 flex-1" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1 flex-1 py-1">
             <Input
               autoFocus
               value={editValue}
@@ -127,67 +126,86 @@ function CategoryItem({
                 if (e.key === 'Enter') commitRename()
                 if (e.key === 'Escape') cancelRename()
               }}
+              aria-label={t('actions.rename')}
               className="h-6 text-xs py-0 px-1"
             />
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={commitRename}
-              className="text-green-600 hover:text-green-700 hover:bg-green-600/10"
-              title={t('actions.save')}
-            >
-              <Check className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={cancelRename}
-              className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
-              title={t('actions.cancel')}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
+            <Hint label={t('actions.save')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={commitRename}
+                className="text-success hover:text-success hover:bg-success/10"
+                aria-label={t('actions.save')}
+              >
+                <Check className="h-3.5 w-3.5" />
+              </Button>
+            </Hint>
+            <Hint label={t('actions.cancel')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={cancelRename}
+                className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
+                aria-label={t('actions.cancel')}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </Hint>
           </div>
         ) : (
-          <span className="flex-1 truncate">{category.name}</span>
+          <button
+            type="button"
+            onClick={onSelect}
+            aria-pressed={isActive}
+            className="flex min-w-0 flex-1 items-center gap-1 rounded-sm py-1.5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <span className="flex-1 truncate">{category.name}</span>
+            <span className={cn('text-xs shrink-0 tabular-nums', isActive ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+              {category.questionCount}
+            </span>
+          </button>
         )}
 
-        <span className={cn('text-xs shrink-0 tabular-nums', isActive ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
-          {category.questionCount}
-        </span>
-
+        {/* Shown on hover, and while anything in the row has keyboard focus so
+            the actions can be reached by Tab. */}
         {!editing && (
-          <div className="hidden group-hover:flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={() => { setEditValue(category.name); setEditing(true) }}
-              className={cn('hover:bg-black/10', isActive && 'text-primary-foreground hover:bg-white/20')}
-              title={t('actions.rename')}
-            >
-              <Pencil className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={async () => {
-                await window.api.categoryShuffle(category.id)
-                qc.invalidateQueries({ queryKey: keys.questions(category.id) })
-              }}
-              className={cn('hover:bg-black/10', isActive && 'text-primary-foreground hover:bg-white/20')}
-              title={t('builder.shuffleQuestions')}
-            >
-              <Shuffle className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={() => setShowDelete(true)}
-              className={cn('text-destructive hover:bg-destructive/20', isActive && 'text-red-300')}
-              title={t('actions.delete')}
-            >
-              <Trash2 className="h-3 w-3" />
-            </Button>
+          <div className="hidden group-hover:flex group-focus-within:flex items-center gap-0.5 shrink-0">
+            <Hint label={t('actions.rename')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => { setEditValue(category.name); setEditing(true) }}
+                className={cn('hover:bg-foreground/10', isActive && 'text-primary-foreground hover:bg-primary-foreground/20')}
+                aria-label={t('actions.rename')}
+              >
+                <Pencil className="h-3 w-3" />
+              </Button>
+            </Hint>
+            <Hint label={t('builder.shuffleQuestions')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={async () => {
+                  await window.api.categoryShuffle(category.id)
+                  qc.invalidateQueries({ queryKey: keys.questions(category.id) })
+                }}
+                className={cn('hover:bg-foreground/10', isActive && 'text-primary-foreground hover:bg-primary-foreground/20')}
+                aria-label={t('builder.shuffleQuestions')}
+              >
+                <Shuffle className="h-3 w-3" />
+              </Button>
+            </Hint>
+            <Hint label={t('actions.delete')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setShowDelete(true)}
+                className={cn('text-destructive hover:bg-destructive/20', isActive && 'text-primary-foreground hover:bg-primary-foreground/20')}
+                aria-label={t('actions.delete')}
+              >
+                <Trash2 className="h-3 w-3" />
+              </Button>
+            </Hint>
           </div>
         )}
       </div>
@@ -238,9 +256,16 @@ export function CategorySidebar({
           {t('actions.categories')}
         </span>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-xs" onClick={() => setAddingNew(true)} title={t('builder.addCategory')}>
-            <Plus className="h-4 w-4" />
-          </Button>
+          <Hint label={t('builder.addCategory')}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => setAddingNew(true)}
+              aria-label={t('builder.addCategory')}
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </Hint>
         </div>
       </div>
 
@@ -278,26 +303,31 @@ export function CategorySidebar({
                 if (e.key === 'Enter') commitAdd()
                 if (e.key === 'Escape') { setAddingNew(false); setNewName('') }
               }}
+              aria-label={t('builder.addCategory')}
               className="h-6 text-xs py-0 px-1"
             />
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={commitAdd}
-              className="text-green-600 hover:text-green-700 hover:bg-green-600/10"
-              title={t('actions.save')}
-            >
-              <Check className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={() => { setAddingNew(false); setNewName('') }}
-              className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
-              title={t('actions.cancel')}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
+            <Hint label={t('actions.save')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={commitAdd}
+                className="text-success hover:text-success hover:bg-success/10"
+                aria-label={t('actions.save')}
+              >
+                <Check className="h-3.5 w-3.5" />
+              </Button>
+            </Hint>
+            <Hint label={t('actions.cancel')}>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => { setAddingNew(false); setNewName('') }}
+                className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
+                aria-label={t('actions.cancel')}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </Hint>
           </div>
         )}
       </div>

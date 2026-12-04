@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@renderer/lib/utils'
+import { Hint } from '@renderer/components/ui/hint'
 import TeamTable from './TeamTable'
 import { RankingModule } from './RankingModule'
 import { SplashRunnerPanel } from './SplashRunnerPanel'
@@ -42,10 +43,12 @@ function RunnerCategorySidebar({
           const isFocused = focusedId === cat.id
           const isLive = currentCategoryId === cat.id
           return (
-            <div
+            <button
               key={cat.id}
+              type="button"
+              aria-pressed={isFocused}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm cursor-pointer transition-colors select-none',
+                'flex w-full items-center gap-1.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors select-none outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                 isFocused
                   ? 'ring-2 ring-primary bg-primary/10 text-foreground'
                   : 'hover:bg-accent'
@@ -54,17 +57,18 @@ function RunnerCategorySidebar({
             >
               <span className="flex-1 truncate">{cat.name}</span>
               {isLive && (
-                <span
-                  className="h-2 w-2 rounded-full bg-success shrink-0"
-                  role="img"
-                  aria-label={t('runner.onScreen')}
-                  title={t('runner.onScreen')}
-                />
+                <Hint label={t('runner.onScreen')}>
+                  <span
+                    className="h-2 w-2 rounded-full bg-success shrink-0"
+                    role="img"
+                    aria-label={t('runner.onScreen')}
+                  />
+                </Hint>
               )}
               <span className="text-xs shrink-0 tabular-nums text-muted-foreground">
                 {cat.questionCount}
               </span>
-            </div>
+            </button>
           )
         })}
       </div>
@@ -124,6 +128,9 @@ const PreviewColumn = ({
 
 // ── Runner view ─────────────────────────────────────────────────
 
+const INTERACTIVE =
+  'button, a[href], input, textarea, select, [role="button"], [role="menuitem"], [contenteditable="true"]'
+
 export const RunnerView = () => {
   const {
     categories,
@@ -157,8 +164,11 @@ export const RunnerView = () => {
   // Escape clears the deepest selection.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const tag = (document.activeElement as HTMLElement | null)?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      // A focused control handles its own Enter: on a category row or question
+      // card that is already the two-step click, so acting here as well would
+      // fire twice, once on the stale selection.
+      const focused = document.activeElement as HTMLElement | null
+      if (focused?.closest(INTERACTIVE)) return
       if (e.key === 'Enter') {
         if (selectedQuestionId !== null && canRevealQuestions(phase)) {
           e.preventDefault()

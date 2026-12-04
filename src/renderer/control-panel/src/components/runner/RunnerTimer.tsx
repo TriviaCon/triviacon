@@ -31,7 +31,6 @@ export function RunnerTimer() {
         <Button
           variant="outline"
           size="xs"
-          title={t('runner.timerStart')}
           disabled={isRunning || isExpired}
           onClick={() => window.api.timerStart()}
         >
@@ -40,7 +39,6 @@ export function RunnerTimer() {
         <Button
           variant="outline"
           size="xs"
-          title={t('runner.timerPause')}
           disabled={!isRunning}
           onClick={() => window.api.timerPause()}
         >
@@ -49,7 +47,6 @@ export function RunnerTimer() {
         <Button
           variant="outline"
           size="xs"
-          title={t('runner.timerReset')}
           disabled={isIdle}
           onClick={() => window.api.timerReset()}
         >

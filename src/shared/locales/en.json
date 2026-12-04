@@ -81,7 +81,6 @@
   "confirm": {
     "newQuiz": "Create a new, empty Quiz?\n\nUnsaved changes will be lost!",
     "loadQuiz": "Load a Quiz?\n\nUnsaved changes will be lost!",
-    "deleteCategory": "Are you sure you want to delete category \"{{name}}\" and all its questions?",
     "unsavedChangesTitle": "Unsaved changes",
     "unsavedChanges": "You have unsaved changes. Do you want to save before closing?",
     "dontSave": "Don't Save",
@@ -170,10 +169,15 @@
     "timer": "Timer (s)",
     "timerPlaceholder": "0 = disabled",
     "deleteCategory": "Delete category?",
-    "deleteCategoryWarning": "\"{{name}}\" contains {{count}} question(s). They will be permanently deleted.",
+    "deleteCategoryWarning_one": "\"{{name}}\" contains {{count}} question. It will be permanently deleted.",
+    "deleteCategoryWarning_other": "\"{{name}}\" contains {{count}} questions. They will be permanently deleted.",
     "deleteCategoryEmpty": "Delete \"{{name}}\"? This cannot be undone.",
     "allQuestions": "All Questions",
-    "questions": "questions",
+    "questionCount_one": "{{count}} question",
+    "questionCount_other": "{{count}} questions",
+    "selectQuestion": "Select question",
+    "removeMedia": "Remove media",
+    "removeAnswerMedia": "Remove answer media",
     "selected": "selected",
     "moveToCategory": "Move to category…",
     "move": "Move",
@@ -186,11 +190,14 @@
     "currentTeam": "Current Team:",
     "noTeamSelected": "No team selected",
     "noTeams": "No teams added yet.",
-    "teamExists": "A team with this name already exists!",
+    "teamExists": "A team with this name already exists.",
     "score": "Score",
     "round": "Round",
-    "lockOrder": "Lock",
-    "unlockOrder": "Unlock",
+    "orderLocked": "Order locked",
+    "renameTeam": "Rename team",
+    "removeTeam": "Remove team",
+    "teamActions": "Actions for {{name}}",
+    "teamActionsHeader": "Actions",
     "media": "Media",
     "answerMedia": "Answer Media",
     "mediaHandedToAnswer": "The answer media has the game screen now.",
@@ -262,6 +269,12 @@
     "noTeams": "No teams in ranking.",
     "points": "points",
     "byAuthor": "by {{author}}"
+  },
+
+  "questionType": {
+    "single-answer": "Single",
+    "multiple-choice": "Choice",
+    "list": "List"
   },
 
   "stats": {

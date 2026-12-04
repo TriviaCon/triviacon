@@ -149,29 +149,31 @@ const QuestionPreview = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onMarkAnswer(isMarked ? null : opt.id)}
+                    aria-pressed={isMarked}
                     className={cn(
-                      'w-full text-left rounded-md px-3 py-2 text-sm border cursor-pointer transition-colors flex items-baseline gap-1 flex-wrap',
+                      'w-full text-left rounded-md px-3 py-2 text-sm border cursor-pointer transition-colors flex items-baseline gap-1 flex-wrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                       answerRevealed && opt.correct
-                        ? 'bg-green-100 border-green-300 text-green-900'
+                        ? 'bg-success/15 border-success'
                         : answerRevealed && isMarked && !opt.correct
-                          ? 'bg-red-100 border-red-300 text-red-900'
+                          ? 'bg-destructive/15 border-destructive'
                           : isMarked
-                            ? 'bg-amber-100 border-amber-300 text-amber-900'
+                            ? 'bg-warning/15 border-warning'
                             : opt.correct
-                              ? 'bg-muted/50 border-green-400/50 hover:bg-muted'
+                              ? 'bg-muted/50 border-success/50 hover:bg-muted'
                               : 'bg-muted/50 border-border hover:bg-muted'
                     )}
                   >
                     <strong>{String.fromCharCode(65 + index)}.</strong>
                     <RichText html={opt.text} className="[&_p]:m-0" />
-                    {opt.correct && !answerRevealed && <span className="text-green-600">{'✓'}</span>}
-                    {answerRevealed && opt.correct && <span>{'✔'}</span>}
+                    {opt.correct && !answerRevealed && <span className="text-success">{'✓'}</span>}
+                    {answerRevealed && opt.correct && <span className="text-success">{'✔'}</span>}
+                    {answerRevealed && isMarked && !opt.correct && <span className="text-destructive">{'✗'}</span>}
                     {isMarked && !answerRevealed && <span>{'◀'}</span>}
                   </button>
                 )
               })
             ) : type === 'single-answer' ? (
-              <div className="rounded-md px-3 py-2 text-sm border bg-muted/50 border-green-400/50 flex items-baseline gap-1">
+              <div className="rounded-md px-3 py-2 text-sm border bg-muted/50 border-success/50 flex items-baseline gap-1">
                 <RichText html={answerOptions[0]?.text ?? ''} className="[&_p]:m-0" />
               </div>
             ) : (
@@ -182,16 +184,17 @@ const QuestionPreview = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onToggleListOption(opt.id)}
+                    aria-pressed={found}
                     className={cn(
-                      'w-full text-left rounded-md px-3 py-2 text-sm border cursor-pointer transition-colors flex items-baseline gap-1',
+                      'w-full text-left rounded-md px-3 py-2 text-sm border cursor-pointer transition-colors flex items-baseline gap-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                       found
-                        ? 'bg-green-100 border-green-300 text-green-900'
-                        : 'bg-muted/50 border-green-400/50 hover:bg-muted'
+                        ? 'bg-success/15 border-success'
+                        : 'bg-muted/50 border-success/50 hover:bg-muted'
                     )}
                   >
                     <strong>{index + 1}.</strong>
                     <RichText html={opt.text} className="[&_p]:m-0" />
-                    {found && <span className="ml-auto">{'✔'}</span>}
+                    {found && <span className="ml-auto text-success">{'✔'}</span>}
                   </button>
                 )
               })
