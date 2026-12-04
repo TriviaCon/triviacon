@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import {
   DndContext,
   DragEndEvent,
@@ -18,14 +17,15 @@ import keys from '@renderer/utils/keys'
 import { useAddQuestionMutation } from '@renderer/hooks/useAddQuestionMutation'
 import { useShortcut } from '@renderer/hooks/useShortcut'
 import { SHORTCUTS } from '@renderer/lib/shortcuts'
+import { NoQuizOpen } from '../layout/NoQuizOpen'
 
 export const BuilderView = () => {
-  const { t } = useTranslation()
   const { categories, quizFilePath } = useGameState()
   const queryClient = useQueryClient()
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
   const [activeQuestionId, setActiveQuestionId] = useState<number | null>(null)
+  const [addingCategory, setAddingCategory] = useState(false)
 
   function selectCategory(id: number | null) {
     setSelectedCategoryId(id)
@@ -41,9 +41,7 @@ export const BuilderView = () => {
     quizFilePath !== null && selectedCategoryId !== null && !addQuestion.isPending
   )
 
-  if (!quizFilePath) {
-    return <span className="text-muted-foreground">{t('builder.noQuizLoaded')}</span>
-  }
+  if (!quizFilePath) return <NoQuizOpen />
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -96,6 +94,8 @@ export const BuilderView = () => {
           selectedCategoryId={selectedCategoryId}
           onSelect={selectCategory}
           onDeleted={() => queryClient.invalidateQueries({ queryKey: keys.categories() })}
+          addingNew={addingCategory}
+          onAddingNewChange={setAddingCategory}
         />
 
         <QuestionList
@@ -103,6 +103,7 @@ export const BuilderView = () => {
           selectedCategoryId={selectedCategoryId}
           activeQuestionId={activeQuestionId}
           onSelectQuestion={setActiveQuestionId}
+          onAddCategory={() => setAddingCategory(true)}
         />
 
         {activeQuestionId !== null && (

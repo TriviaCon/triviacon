@@ -24,16 +24,13 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@renderer/components/ui/dropdown-menu'
-import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog'
 import { useGameState } from '@renderer/hooks/useGameState'
-import { OpenProgressModal } from './OpenProgressModal'
+import { useQuizFileActions } from './QuizFileActions'
 import { QuizMetaModal } from '../builder/QuizMetaModal'
 import { StageBar } from '../runner/StageBar'
 import { cn } from '@renderer/lib/utils'
 import { useShortcut } from '@renderer/hooks/useShortcut'
 import { SHORTCUTS, shortcutLabel, type Shortcut } from '@renderer/lib/shortcuts'
-
-type PendingAction = 'new' | 'load' | null
 
 /** A run of related actions. Groups are told apart by a rule, not by spacing. */
 const Group: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -48,8 +45,6 @@ interface ActionBarProps {
 
 const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
   const { t } = useTranslation()
-  const [progressOpen, setProgressOpen] = useState(false)
-  const [pending, setPending] = useState<PendingAction>(null)
   const [savedFlash, setSavedFlash] = useState(false)
   const [saving, setSaving] = useState<{ files: number; totalFiles: number } | null>(null)
   const [metaOpen, setMetaOpen] = useState(false)
@@ -66,13 +61,13 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
   const handleSave = () => window.api.fileSave()
   const handleSaveAs = () => window.api.fileSaveAs()
 
+  const { requestNew, requestOpen } = useQuizFileActions()
+
   // Mounted on every tab (the bar itself is hidden on Settings), so these work
-  // wherever the host is. New and Open keep their confirmation.
+  // wherever the host is.
   const canSave = quizFilePath !== null && saving === null
   useShortcut(SHORTCUTS.save, handleSave, canSave)
   useShortcut(SHORTCUTS.saveAs, handleSaveAs, canSave)
-  useShortcut(SHORTCUTS.newQuiz, () => setPending('new'))
-  useShortcut(SHORTCUTS.openQuiz, () => setPending('load'))
   const hint = (label: string, shortcut: Shortcut) =>
     `${label} (${shortcutLabel(shortcut, window.api.platform)})`
 
@@ -92,17 +87,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
 
   useEffect(() => () => clearTimeout(flashTimerRef.current), [])
 
-  const handleConfirm = async () => {
-    if (pending === 'new') {
-      await window.api.fileNew()
-    } else if (pending === 'load') {
-      setProgressOpen(true)
-      const result = await window.api.fileOpen()
-      if (result === null) setProgressOpen(false)
-    }
-    setPending(null)
-  }
-
   return (
     <>
     {activeTab !== 'settings' && (
@@ -113,11 +97,12 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
               the rare, destructive one and stays quiet behind its confirm. */}
           {/* Split control: the halves keep one seam of their own so hovering
               either can't dissolve the join. */}
+          {quizFilePath && (
+          <>
           <Group>
             <div className="flex">
               <Button
                 className="rounded-r-none bg-success text-success-foreground hover:bg-success/90"
-                disabled={!quizFilePath}
                 onClick={handleSave}
               >
                 <Save />
@@ -132,7 +117,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
                     <Button
                       size="icon"
                       className="rounded-l-none border-l border-success-foreground/25 bg-success text-success-foreground hover:bg-success/90"
-                      disabled={!quizFilePath}
                       aria-label={t('actions.saveAs')}
                     >
                       <ChevronDown />
@@ -152,27 +136,32 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
           </Group>
 
           <GroupRule />
+          </>
+          )}
 
           <Group>
             <Hint label={hint(t('actions.newQuiz'), SHORTCUTS.newQuiz)}>
-              <Button variant="outline" onClick={() => setPending('new')}>
+              <Button variant="outline" onClick={requestNew}>
                 <FilePlus /> {t('actions.newQuiz')}
               </Button>
             </Hint>
             <Hint label={hint(t('actions.loadQuiz'), SHORTCUTS.openQuiz)}>
-              <Button variant="outline" onClick={() => setPending('load')}>
+              <Button variant="outline" onClick={requestOpen}>
                 <Upload /> {t('actions.loadQuiz')}
               </Button>
             </Hint>
           </Group>
 
-          <GroupRule />
-
-          <Group>
-            <Button variant="ghost" onClick={() => setMetaOpen(true)}>
-              <Info /> {t('builder.quizInfo')}
-            </Button>
-          </Group>
+          {quizFilePath && (
+            <>
+              <GroupRule />
+              <Group>
+                <Button variant="ghost" onClick={() => setMetaOpen(true)}>
+                  <Info /> {t('builder.quizInfo')}
+                </Button>
+              </Group>
+            </>
+          )}
 
           {/* File state — a status, not an action, so it sits out of the button
               flow at the far end and wears no button chrome. */}
@@ -254,15 +243,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
     </div>
     )}
 
-    <ConfirmDialog
-      open={pending !== null}
-      title={pending === 'new' ? t('actions.newQuiz') : t('actions.loadQuiz')}
-      description={pending === 'new' ? t('confirm.newQuiz') : t('confirm.loadQuiz')}
-      confirmLabel={pending === 'new' ? t('actions.newQuiz') : t('actions.loadQuiz')}
-      onConfirm={handleConfirm}
-      onCancel={() => setPending(null)}
-    />
-    <OpenProgressModal open={progressOpen} onClose={() => setProgressOpen(false)} />
     <QuizMetaModal open={metaOpen} onOpenChange={setMetaOpen} />
     </>
   )

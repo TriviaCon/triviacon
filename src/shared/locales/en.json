@@ -92,7 +92,6 @@
 
   "builder": {
     "quiz": "Quiz",
-    "noQuizLoaded": "No quiz loaded.",
     "quizInfo": "Quiz Info",
     "stats": "Stats",
     "loadingMeta": "Loading quiz metadata...",
@@ -127,9 +126,7 @@
     "addCategory": "Add new category",
     "shuffleQuestions": "Shuffle questions",
     "addQuestion": "Add question",
-    "noQuestionsYet": "No questions yet",
     "noCategories": "No categories",
-    "noCategoriesHint": "Add a category above to get started.",
     "question": "Question:",
     "type": "Type:",
     "typeSingle": "Single Answer",
@@ -189,7 +186,7 @@
     "teamName": "Team Name",
     "currentTeam": "Current Team:",
     "noTeamSelected": "No team selected",
-    "noTeams": "No teams added yet.",
+    "noTeams": "No teams yet. Type a name above and press Add.",
     "teamExists": "A team with this name already exists.",
     "score": "Score",
     "round": "Round",
@@ -269,6 +266,21 @@
     "noTeams": "No teams in ranking.",
     "points": "points",
     "byAuthor": "by {{author}}"
+  },
+
+  "empty": {
+    "noQuizTitle": "No quiz open",
+    "noQuizText": "Start a new quiz or open a .tcq file. Questions, answers and media are all saved into that one file.",
+    "noCategoriesTitle": "No categories yet",
+    "noCategoriesText": "Questions are grouped into categories. Add the first one to start writing.",
+    "noQuestionsTitle": "No questions in this category yet",
+    "noQuestionsText": "Add the first one. {{shortcut}} adds another from anywhere in the Builder.",
+    "chooseCategoryTitle": "Choose a category",
+    "chooseCategoryText": "Click a category to see its questions here. Click it again, or press Enter, to show its question list on the game screen.",
+    "runnerCategoryEmpty": "No questions in this category.",
+    "runnerNoCategoriesTitle": "This quiz has no categories yet",
+    "runnerNoCategoriesText": "Categories and their questions are written in the Builder. You can add teams here in the meantime.",
+    "openBuilder": "Open the Builder"
   },
 
   "questionType": {

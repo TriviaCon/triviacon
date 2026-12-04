@@ -92,7 +92,6 @@
 
   "builder": {
     "quiz": "Quiz",
-    "noQuizLoaded": "Nie wczytano quizu.",
     "quizInfo": "Informacje o quizie",
     "stats": "Statystyki",
     "loadingMeta": "Wczytywanie metadanych quizu...",
@@ -127,9 +126,7 @@
     "addCategory": "Dodaj nową kategorię",
     "shuffleQuestions": "Losowa kolejność pytań",
     "addQuestion": "Dodaj pytanie",
-    "noQuestionsYet": "Brak pytań",
     "noCategories": "Brak kategorii",
-    "noCategoriesHint": "Dodaj kategorię powyżej, aby rozpocząć.",
     "question": "Pytanie:",
     "type": "Typ:",
     "typeSingle": "Jedna odpowiedź",
@@ -193,7 +190,7 @@
     "teamName": "Nazwa drużyny",
     "currentTeam": "Aktywna drużyna:",
     "noTeamSelected": "Nie wybrano drużyny",
-    "noTeams": "Nie dodano jeszcze drużyn.",
+    "noTeams": "Brak drużyn. Wpisz nazwę powyżej i naciśnij Dodaj.",
     "teamExists": "Drużyna o tej nazwie już istnieje.",
     "score": "Wynik",
     "round": "Runda",
@@ -273,6 +270,21 @@
     "noTeams": "Brak drużyn w rankingu.",
     "points": "pkt",
     "byAuthor": "autorstwa {{author}}"
+  },
+
+  "empty": {
+    "noQuizTitle": "Nie otwarto quizu",
+    "noQuizText": "Utwórz nowy quiz albo otwórz plik .tcq. Pytania, odpowiedzi i media zapisują się w tym jednym pliku.",
+    "noCategoriesTitle": "Brak kategorii",
+    "noCategoriesText": "Pytania są pogrupowane w kategorie. Dodaj pierwszą, aby zacząć pisać.",
+    "noQuestionsTitle": "W tej kategorii nie ma jeszcze pytań",
+    "noQuestionsText": "Dodaj pierwsze pytanie. {{shortcut}} dodaje kolejne z dowolnego miejsca w Kreatorze.",
+    "chooseCategoryTitle": "Wybierz kategorię",
+    "chooseCategoryText": "Kliknij kategorię, aby zobaczyć tutaj jej pytania. Kliknij ją ponownie lub naciśnij Enter, aby pokazać listę pytań na ekranie gry.",
+    "runnerCategoryEmpty": "Brak pytań w tej kategorii.",
+    "runnerNoCategoriesTitle": "Ten quiz nie ma jeszcze kategorii",
+    "runnerNoCategoriesText": "Kategorie i pytania tworzy się w Kreatorze. W międzyczasie możesz tu dodać drużyny.",
+    "openBuilder": "Otwórz Kreator"
   },
 
   "questionType": {

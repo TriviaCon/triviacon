@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { Eye, FileAudio, FileVideo, Image } from 'lucide-react'
+import { Eye, FileAudio, FileVideo, Image, MousePointerClick } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { cn } from '@renderer/lib/utils'
 import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import type { Category, Question } from '@shared/types/quiz'
 import { QuestionTypeBadge } from '@renderer/components/ui/question-type-badge'
+import { EmptyState } from '@renderer/components/ui/empty-state'
 import { detectMediaType } from '@shared/media'
 
 function MediaIcon({ media }: { media: string | null }) {
@@ -103,7 +104,8 @@ function CategorySection({
   onShow: (id: number) => void
   onSelect: (id: number) => void
 }) {
-  const { data: questions = [] } = useCategoryQuestions(category.id)
+  const { t } = useTranslation()
+  const { data: questions = [], isSuccess } = useCategoryQuestions(category.id)
   const usedSet = new Set(usedQuestions)
   const remaining = questions.filter((q) => !usedSet.has(q.id)).length
 
@@ -131,6 +133,9 @@ function CategorySection({
             onClick={() => onSelect(q.id)}
           />
         ))}
+        {isSuccess && questions.length === 0 && (
+          <p className="px-1 text-sm text-muted-foreground">{t('empty.runnerCategoryEmpty')}</p>
+        )}
       </div>
     </div>
   )
@@ -160,7 +165,15 @@ export function RunnerQuestionList({
   const { t } = useTranslation()
 
   if (selectedCategoryId === null) {
-    return <div className="flex-1" />
+    return (
+      <div className="flex-1 flex items-center justify-center">
+        <EmptyState
+          icon={MousePointerClick}
+          title={t('empty.chooseCategoryTitle')}
+          description={t('empty.chooseCategoryText')}
+        />
+      </div>
+    )
   }
 
   const visibleCategories = categories.filter((c) => c.id === selectedCategoryId)

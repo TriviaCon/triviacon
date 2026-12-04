@@ -4,10 +4,12 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities'
 import {
   CheckSquare,
+  FolderPlus,
   FileAudio,
   FileVideo,
   GripVertical,
   Image,
+  MessageSquarePlus,
   Plus,
   Square,
   X
@@ -22,6 +24,7 @@ import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import keys from '@renderer/utils/keys'
 import type { Category, Question } from '@shared/types/quiz'
 import { QuestionTypeBadge } from '@renderer/components/ui/question-type-badge'
+import { EmptyState } from '@renderer/components/ui/empty-state'
 import { detectMediaType } from '@shared/media'
 import { SHORTCUTS, shortcutLabel } from '@renderer/lib/shortcuts'
 
@@ -164,16 +167,18 @@ function CategoryQuestionList({
   activeQuestionId,
   selectedIds,
   onToggleSelect,
-  onSelectQuestion
+  onSelectQuestion,
+  onAddQuestion
 }: {
   categoryId: number
   activeQuestionId: number | null
   selectedIds: Set<number>
   onToggleSelect: (id: number) => void
   onSelectQuestion: (id: number) => void
+  onAddQuestion: () => void
 }) {
   const { t } = useTranslation()
-  const { data: questions = [] } = useCategoryQuestions(categoryId)
+  const { data: questions = [], isSuccess } = useCategoryQuestions(categoryId)
 
   const sortableIds = questions.map((q) => `question:${q.id}`)
 
@@ -193,8 +198,19 @@ function CategoryQuestionList({
           />
         ))}
       </SortableContext>
-      {questions.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground py-8">{t('builder.noQuestionsYet')}</p>
+      {isSuccess && questions.length === 0 && (
+        <EmptyState
+          icon={MessageSquarePlus}
+          title={t('empty.noQuestionsTitle')}
+          description={t('empty.noQuestionsText', {
+            shortcut: shortcutLabel(SHORTCUTS.addQuestion, window.api.platform)
+          })}
+          actions={
+            <Button onClick={onAddQuestion}>
+              <Plus /> {t('builder.addQuestion')}
+            </Button>
+          }
+        />
       )}
     </div>
   )
@@ -207,13 +223,15 @@ function AllQuestionsList({
   activeQuestionId,
   selectedIds,
   onToggleSelect,
-  onSelectQuestion
+  onSelectQuestion,
+  onAddCategory
 }: {
   categories: Category[]
   activeQuestionId: number | null
   selectedIds: Set<number>
   onToggleSelect: (id: number) => void
   onSelectQuestion: (id: number) => void
+  onAddCategory: () => void
 }) {
   const { t } = useTranslation()
   return (
@@ -229,7 +247,16 @@ function AllQuestionsList({
         />
       ))}
       {categories.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground py-8">{t('builder.noCategories')}</p>
+        <EmptyState
+          icon={FolderPlus}
+          title={t('empty.noCategoriesTitle')}
+          description={t('empty.noCategoriesText')}
+          actions={
+            <Button onClick={onAddCategory}>
+              <Plus /> {t('builder.addCategory')}
+            </Button>
+          }
+        />
       )}
     </div>
   )
@@ -279,13 +306,15 @@ interface QuestionListProps {
   selectedCategoryId: number | null
   activeQuestionId: number | null
   onSelectQuestion: (id: number | null) => void
+  onAddCategory: () => void
 }
 
 export function QuestionList({
   categories,
   selectedCategoryId,
   activeQuestionId,
-  onSelectQuestion
+  onSelectQuestion,
+  onAddCategory
 }: QuestionListProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -363,6 +392,7 @@ export function QuestionList({
             onSelectQuestion(activeQuestionId === id ? null : id)
             setSelectedIds(new Set())
           }}
+          onAddQuestion={() => addQuestion.mutate(undefined, { onSuccess: onSelectQuestion })}
         />
       ) : (
         <AllQuestionsList
@@ -374,6 +404,7 @@ export function QuestionList({
             onSelectQuestion(activeQuestionId === id ? null : id)
             setSelectedIds(new Set())
           }}
+          onAddCategory={onAddCategory}
         />
       )}
     </div>

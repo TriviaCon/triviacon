@@ -227,6 +227,9 @@ interface CategorySidebarProps {
   selectedCategoryId: number | null
   onSelect: (id: number | null) => void
   onDeleted: () => void
+  /** Owned by BuilderView so the empty question area can open it too. */
+  addingNew: boolean
+  onAddingNewChange: (adding: boolean) => void
 }
 
 export function CategorySidebar({
@@ -234,10 +237,11 @@ export function CategorySidebar({
   selectedCategoryId,
   onSelect,
   onDeleted,
+  addingNew,
+  onAddingNewChange: setAddingNew,
 }: CategorySidebarProps) {
   const { t } = useTranslation()
   const addCategory = useAddCategoryMutation()
-  const [addingNew, setAddingNew] = useState(false)
   const [newName, setNewName] = useState('')
 
   function commitAdd() {
@@ -284,13 +288,6 @@ export function CategorySidebar({
             />
           ))}
         </SortableContext>
-
-        {categories.length === 0 && (
-          <div className="px-2 py-3 space-y-0.5">
-            <p className="text-xs font-medium text-muted-foreground">{t('builder.noCategories')}</p>
-            <p className="text-xs text-muted-foreground">{t('builder.noCategoriesHint')}</p>
-          </div>
-        )}
 
         {addingNew && (
           <div className="flex items-center gap-1 px-2 py-1">
