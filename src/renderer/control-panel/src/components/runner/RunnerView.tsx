@@ -14,6 +14,10 @@ import { QueryLoading, QueryError } from '@renderer/components/ui/query-state'
 import { usePairQueryState } from '@renderer/hooks/usePairQueryState'
 import { GamePhase } from '@shared/types/state'
 import { canRevealQuestions, resolveQuestionClick } from './runnerActions'
+import { LayoutGrid, Pencil } from 'lucide-react'
+import { Button } from '@renderer/components/ui/button'
+import { EmptyState } from '@renderer/components/ui/empty-state'
+import { NoQuizOpen } from '../layout/NoQuizOpen'
 
 // ── Category sidebar (runner two-step: first click selects, second reveals) ──
 
@@ -131,7 +135,8 @@ const PreviewColumn = ({
 const INTERACTIVE =
   'button, a[href], input, textarea, select, [role="button"], [role="menuitem"], [contenteditable="true"]'
 
-export const RunnerView = () => {
+export const RunnerView = ({ onGoToBuilder }: { onGoToBuilder: () => void }) => {
+  const { t } = useTranslation()
   const {
     categories,
     usedQuestions,
@@ -140,6 +145,7 @@ export const RunnerView = () => {
     activeQuestion,
     currentCategoryId,
     phase,
+    quizFilePath,
   } = useGameState()
 
   const [stickyPreviewId, setStickyPreviewId] = useState<number | null>(null)
@@ -191,7 +197,31 @@ export const RunnerView = () => {
     return () => window.removeEventListener('keydown', handler)
   }, [selectedQuestionId, selectedCategoryId, currentCategoryId, phase])
 
-  if (!categories.length) return null
+  if (!quizFilePath) return <NoQuizOpen />
+
+  // A quiz with no categories yet still has teams to set up, so the team table
+  // stays and the rest explains where categories come from.
+  if (!categories.length) {
+    return (
+      <div className="w-full h-full flex overflow-hidden">
+        <div className="w-112 shrink-0 border-r border-border overflow-y-auto p-3">
+          <TeamTable />
+        </div>
+        <div className="flex-1 min-w-0 flex items-center justify-center">
+          <EmptyState
+            icon={LayoutGrid}
+            title={t('empty.runnerNoCategoriesTitle')}
+            description={t('empty.runnerNoCategoriesText')}
+            actions={
+              <Button variant="outline" onClick={onGoToBuilder}>
+                <Pencil /> {t('empty.openBuilder')}
+              </Button>
+            }
+          />
+        </div>
+      </div>
+    )
+  }
 
   const handleCategoryClick = (id: number) => {
     if (selectedCategoryId === id) {

@@ -45,7 +45,11 @@ export function broadcastState(): void {
   safeSend(getGameScreenWindow(), IPC.STATE_UPDATE, state)
 }
 
-/** Persist teams to the quiz document after any team mutation. */
+/**
+ * Persist teams to the quiz document after any team mutation. Call it before
+ * broadcastState(): persisting marks the quiz dirty, and the broadcast is what
+ * tells the control panel there are unsaved changes.
+ */
 function persistTeams(): void {
   try {
     store.teamsSaveAll(engine.getState().teams)
@@ -488,32 +492,32 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC.GAME_ADD_TEAM, (_, name: string) => {
     engine.addTeam(name)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   ipcMain.handle(IPC.GAME_REMOVE_TEAM, (_, teamId: string) => {
     engine.removeTeam(teamId)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   ipcMain.handle(IPC.GAME_RENAME_TEAM, (_, teamId: string, name: string) => {
     engine.renameTeam(teamId, name)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   ipcMain.handle(IPC.GAME_UPDATE_SCORE, (_, teamId: string, delta: number) => {
     engine.updateScore(teamId, delta)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   ipcMain.handle(IPC.GAME_UPDATE_TIEBREAK_SCORE, (_, teamId: string, delta: number) => {
     engine.updateTiebreakScore(teamId, delta)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   ipcMain.handle(IPC.GAME_START, () => {
@@ -543,8 +547,8 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC.GAME_REORDER_TEAMS, (_, orderedIds: string[]) => {
     engine.reorderTeams(orderedIds)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   // ── Screen transitions ───────────────────────────────────────────
@@ -595,8 +599,8 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC.GAME_SET_TIEBREAKER, (_, teamIds: string[] | null) => {
     engine.setTiebreaker(teamIds)
-    broadcastState()
     persistTeams()
+    broadcastState()
   })
 
   // ── Selection (preview before reveal) ────────────────────────────
