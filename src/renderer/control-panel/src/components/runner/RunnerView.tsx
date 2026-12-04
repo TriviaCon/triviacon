@@ -128,6 +128,9 @@ const PreviewColumn = ({
 
 // ── Runner view ─────────────────────────────────────────────────
 
+const INTERACTIVE =
+  'button, a[href], input, textarea, select, [role="button"], [role="menuitem"], [contenteditable="true"]'
+
 export const RunnerView = () => {
   const {
     categories,
@@ -161,8 +164,11 @@ export const RunnerView = () => {
   // Escape clears the deepest selection.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const tag = (document.activeElement as HTMLElement | null)?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      // A focused control handles its own Enter: on a category row or question
+      // card that is already the two-step click, so acting here as well would
+      // fire twice, once on the stale selection.
+      const focused = document.activeElement as HTMLElement | null
+      if (focused?.closest(INTERACTIVE)) return
       if (e.key === 'Enter') {
         if (selectedQuestionId !== null && canRevealQuestions(phase)) {
           e.preventDefault()
