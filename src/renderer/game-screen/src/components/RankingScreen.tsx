@@ -10,6 +10,7 @@ import {
   type PlacementRow
 } from '@shared/ranking'
 
+import ScaleToFit from './ScaleToFit'
 import fanfareFF5 from '../assets/FF5_Victory_(Fanfare).ogg'
 import fanfareNFL from '../assets/NFL_FOX.mp3'
 import fanfarePokemon from '../assets/Pokemon_1gen.mp3'
@@ -33,10 +34,12 @@ function Fireworks() {
 
 // ── Medal colours + sizes (by podium tier) ──────────────────
 
+// Metal colours come from index.css, which uses deeper shades in light mode:
+// the pale ones that read well on a dark background vanish on white.
 const MEDAL_STYLES = [
-  { emoji: '🥇', color: 'text-yellow-400' },
-  { emoji: '🥈', color: 'text-slate-300' },
-  { emoji: '🥉', color: 'text-amber-500' }
+  { emoji: '🥇', color: 'text-gold' },
+  { emoji: '🥈', color: 'text-silver' },
+  { emoji: '🥉', color: 'text-bronze' }
 ]
 
 const sizeClasses = ['text-[4.5rem]', 'text-[3.5rem]', 'text-[2.9rem]', 'text-[1.7rem]']
@@ -180,12 +183,15 @@ const RankingScreen = ({ teams, mode, revealStep, tiebreakerTeamIds }: Props) =>
       </h1>
       <hr className="border-border shrink-0 mx-8" style={{ zIndex: 1 }} />
 
-      <div
-        className="flex-1 flex flex-col items-center justify-center gap-4 px-8 py-6"
+      {/* A long team list scales down as a whole to fit, keeping the podium
+          larger than the rest, instead of running off the screen. */}
+      <ScaleToFit
+        className="flex-1 min-h-0 mx-8 my-6"
+        innerClassName="flex flex-col items-center gap-4"
         style={{ zIndex: 1 }}
       >
         {body}
-      </div>
+      </ScaleToFit>
     </div>
   )
 }

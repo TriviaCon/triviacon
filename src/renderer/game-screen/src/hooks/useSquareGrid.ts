@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { maxTileSize, rootFontPx } from '../lib/fit'
 
 interface GridLayout {
   cols: number
   tileSize: number
+  gap: number
 }
 
 /**
  * Given a container ref and tile count, computes the optimal number of columns
- * and square tile size to maximize tile area within the available space.
+ * and square tile size to maximize tile area within the available space. Tile
+ * cap and gap follow the screen, so a short board fills a large display.
  */
-const MAX_TILE_SIZE = 250
-
-export function useSquareGrid(count: number, gap: number = 12) {
+export function useSquareGrid(count: number) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [layout, setLayout] = useState<GridLayout>({ cols: 1, tileSize: 0 })
+  const [layout, setLayout] = useState<GridLayout>({ cols: 1, tileSize: 0, gap: 12 })
 
   const compute = useCallback(() => {
     const el = containerRef.current
@@ -22,6 +23,8 @@ export function useSquareGrid(count: number, gap: number = 12) {
     const W = el.clientWidth
     const H = el.clientHeight
     if (W === 0 || H === 0) return
+    const gap = Math.round(rootFontPx() * 0.75)
+    const cap = maxTileSize(H)
 
     let bestSize = 0
     let bestCols = 1
@@ -30,7 +33,7 @@ export function useSquareGrid(count: number, gap: number = 12) {
       const r = Math.ceil(count / c)
       const tileW = (W - (c - 1) * gap) / c
       const tileH = (H - (r - 1) * gap) / r
-      const s = Math.min(Math.floor(Math.min(tileW, tileH)), MAX_TILE_SIZE)
+      const s = Math.min(Math.floor(Math.min(tileW, tileH)), cap)
       if (s > bestSize) {
         bestSize = s
         bestCols = c
@@ -38,10 +41,10 @@ export function useSquareGrid(count: number, gap: number = 12) {
     }
 
     setLayout((prev) => {
-      if (prev.cols === bestCols && prev.tileSize === bestSize) return prev
-      return { cols: bestCols, tileSize: bestSize }
+      if (prev.cols === bestCols && prev.tileSize === bestSize && prev.gap === gap) return prev
+      return { cols: bestCols, tileSize: bestSize, gap }
     })
-  }, [count, gap])
+  }, [count])
 
   useEffect(() => {
     compute()

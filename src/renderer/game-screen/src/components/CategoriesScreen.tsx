@@ -30,7 +30,7 @@ const CategoriesScreen = ({
   selectedCategoryId: number | null
 }) => {
   const { t } = useTranslation()
-  const { containerRef, cols, tileSize } = useSquareGrid(categories.length)
+  const { containerRef, cols, tileSize, gap } = useSquareGrid(categories.length)
 
   const usedByCategory = new Map<number, number>()
   for (const qId of usedQuestions) {
@@ -41,7 +41,7 @@ const CategoriesScreen = ({
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground">
+    <div className="flex flex-col h-full bg-background text-foreground">
       <div className="text-center py-4 shrink-0">
         <h1 className="text-5xl font-bold">{t('gameScreen.categories')}</h1>
         <hr className="border-border mt-3 mx-6" />
@@ -59,7 +59,7 @@ const CategoriesScreen = ({
             className="grid justify-center content-center"
             style={{
               gridTemplateColumns: `repeat(${cols}, ${tileSize}px)`,
-              gap: '12px'
+              gap: `${gap}px`
             }}
           >
             {categories.map((category) => {

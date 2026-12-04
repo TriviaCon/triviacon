@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { canRevealQuestions, describeStage, resolveQuestionClick } from './runnerActions'
+import {
+  canRevealQuestions,
+  describeStage,
+  resolveQuestionClick,
+  selectionBand
+} from './runnerActions'
 import { GamePhase, INITIAL_GAME_STATE, type GameState } from '@shared/types/state'
 import type { Question } from '@shared/types/quiz'
 
@@ -141,5 +146,31 @@ describe('canRevealQuestions', () => {
     expect(canRevealQuestions(GamePhase.Splash)).toBe(false)
     expect(canRevealQuestions(GamePhase.Ranking)).toBe(false)
     expect(canRevealQuestions(GamePhase.Idle)).toBe(false)
+  })
+})
+
+describe('selectionBand', () => {
+  // The board highlights the selection on purpose, so the host is told the
+  // room can see it rather than that it is "not on screen".
+  it('reports a selection on the question board as highlighted', () => {
+    expect(selectionBand(7, 7, null, GamePhase.Questions)).toBe('highlighted')
+  })
+
+  it('reports a selection behind the question on screen as up next', () => {
+    expect(selectionBand(8, 8, 7, GamePhase.Question)).toBe('upNext')
+  })
+
+  it('has no band for the question that is itself on screen', () => {
+    expect(selectionBand(7, 7, 7, GamePhase.Question)).toBeNull()
+  })
+
+  it('has no band for a leftover preview that is not selected', () => {
+    expect(selectionBand(7, null, null, GamePhase.Questions)).toBeNull()
+    expect(selectionBand(7, 9, null, GamePhase.Questions)).toBeNull()
+  })
+
+  it('has no band outside the question phases', () => {
+    expect(selectionBand(7, 7, null, GamePhase.Categories)).toBeNull()
+    expect(selectionBand(7, 7, null, GamePhase.Ranking)).toBeNull()
   })
 })

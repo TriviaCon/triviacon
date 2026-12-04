@@ -8,15 +8,20 @@ import AutoFitText from './AutoFitText'
 import AudioVisualizer from '@shared/AudioVisualizer'
 import PieTimer from './PieTimer'
 
-function optionClass(
+/**
+ * Colour plus a symbol for each state, so a colour-blind player can still tell
+ * a correct answer from a wrong one. A marked answer is a solid fill against
+ * the outlined rest, which already reads without colour.
+ */
+function optionState(
   correct: boolean,
   marked: boolean,
   answerRevealed: boolean
-): string {
-  if (answerRevealed && correct) return 'bg-success text-success-foreground'
-  if (answerRevealed && marked && !correct) return 'bg-wrong text-wrong-foreground'
-  if (marked) return 'bg-marked text-marked-foreground'
-  return 'bg-card text-card-foreground border border-border'
+): { className: string; symbol: string | null } {
+  if (answerRevealed && correct) return { className: 'bg-success text-success-foreground', symbol: '✓' }
+  if (answerRevealed && marked && !correct) return { className: 'bg-wrong text-wrong-foreground', symbol: '✗' }
+  if (marked) return { className: 'bg-marked text-marked-foreground', symbol: null }
+  return { className: 'bg-card text-card-foreground border border-border', symbol: null }
 }
 
 interface QuestionScreenProps {
@@ -147,7 +152,7 @@ const QuestionScreen = ({
 
   if (!activeQuestion) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-full">
         <h2 className="text-3xl text-muted-foreground">{t('gameScreen.noQuestionSelected')}</h2>
       </div>
     )
@@ -191,26 +196,25 @@ const QuestionScreen = ({
         </div>
       )}
 
-      <div className="flex flex-col h-screen bg-background text-foreground">
-        <div className="grid grid-cols-3 items-center px-6 py-4 shrink-0">
-          <div className="text-4xl font-semibold text-muted-foreground flex items-center gap-3 min-w-0">
+      <div className="flex flex-col h-full bg-background text-foreground">
+        {/* Each part truncates within its own column, so a long category or
+            team name can't run into its neighbour. */}
+        <div className="flex items-center gap-6 px-6 pb-4 shrink-0 text-4xl font-semibold">
+          <div className="flex min-w-0 flex-1 items-center gap-3 text-muted-foreground">
             <span className="truncate">{categoryName}</span>
-            {questionIndex > 0 && (
-              <span className="shrink-0 text-muted-foreground/60">/ #{questionIndex}</span>
-            )}
+            {questionIndex > 0 && <span className="shrink-0">/ #{questionIndex}</span>}
           </div>
-          <div className="text-4xl font-semibold flex items-center justify-center gap-3">
+          <div className="flex min-w-0 flex-[1.4] items-center justify-center gap-3">
             {currentTeamName && (
               <>
-                <span className="text-muted-foreground">{t('gameScreen.answering')}</span>{' '}
-                <span className="text-foreground">{currentTeamName}</span>
+                <span className="shrink-0 text-muted-foreground">{t('gameScreen.answering')}</span>
+                <span className="truncate text-foreground">{currentTeamName}</span>
               </>
             )}
           </div>
-          <div className="flex items-center justify-end">
-            {currentTeamName && (
-              <PieTimer timer={timer} durationSeconds={timerDuration} timerSound={timerSound} size={48} />
-            )}
+          {/* The timer belongs to the question, not to whoever is answering. */}
+          <div className="flex flex-1 items-center justify-end">
+            <PieTimer timer={timer} durationSeconds={timerDuration} timerSound={timerSound} sizeRem={3.5} />
           </div>
         </div>
         <hr className="border-border mx-6 shrink-0" />
@@ -222,27 +226,26 @@ const QuestionScreen = ({
           <video ref={videoRef} src={mediaSrc} crossOrigin={mediaCrossOrigin(mediaSrc)} preload="auto" className="hidden" />
         )}
 
-        <div className="flex-1 min-h-0 flex flex-col px-6 pb-4 pt-2 overflow-hidden">
-          {/* Question text — height follows the text: short questions stay compact
-              (leaving more room for media), long ones grow to a cap then scale down.
-              With no media the question fills and centers in the available space. */}
+        <div className="flex-1 min-h-0 flex flex-col px-6 pt-2 overflow-hidden">
+          {/* Question text. With media it stays compact and caps, leaving the
+              rest to the media; without media it centres in the free space. */}
           <div className={`min-h-0 flex flex-col ${hasMedia ? 'shrink-0' : 'flex-1'}`}>
             <AutoFitText
-              maxPx={60}
-              minPx={24}
+              maxRem={3.75}
+              minRem={1.5}
               resetKey={question.id}
               className={`text-center [&_p]:m-0 [&_p+p]:mt-3 [overflow-wrap:anywhere] ${
-                hasMedia ? 'max-h-[45vh]' : 'h-full'
+                hasMedia ? 'max-h-[30vh]' : 'flex-1 min-h-0'
               }`}
             >
               <RichText html={question.text} />
             </AutoFitText>
           </div>
 
-          {/* Media — fills the space the question leaves; shrinks first when space
-              is tight so the (shrink-0) answers are never squeezed */}
+          {/* Media — fills the space the question leaves and shrinks first, so
+              the answers keep their share */}
           {hasVisualMedia && (
-            <div className="flex-1 min-h-0 flex items-center justify-center mt-2 mb-6">
+            <div className="flex-1 min-h-0 flex items-center justify-center mt-2 mb-4">
               {mediaType === 'image' && (
                 <img
                   src={mediaSrc!}
@@ -263,16 +266,24 @@ const QuestionScreen = ({
 
           {/* Audio visualizer — fills the media zone for audio-only questions */}
           {hasAudioVisualizer && (
-            <div className="flex-1 min-h-0 mt-2 mb-6 px-8">
+            <div className="flex-1 min-h-0 mt-2 mb-4 px-8">
               <AudioVisualizer audioRef={audioOnly ? videoRef : audioRef} />
             </div>
           )}
 
-          {/* Answers — pinned to bottom by the flex-1 media/question above */}
-          <div className="shrink-0">
+          {/* Answers. They shrink as a block to fit their share of the screen
+              instead of running off the bottom; sizes inside are in em, so
+              they keep their proportions while shrinking. */}
+          <AutoFitText
+            maxRem={3}
+            minRem={1.25}
+            resetKey={`${question.id}:${answerOptions.length}`}
+            className="shrink-0 max-h-[40vh]"
+            innerClassName="w-full"
+          >
             {type === 'single-answer' && (
               <div
-                className="text-8xl font-bold text-center [&_p]:m-0"
+                className="text-[2em] font-bold text-center [&_p]:m-0"
                 style={{ visibility: answerRevealed ? 'visible' : 'hidden' }}
               >
                 <RichText html={answerOptions[0]?.text ?? ''} />
@@ -280,18 +291,26 @@ const QuestionScreen = ({
             )}
 
             {type === 'multiple-choice' && answerOptions.length > 0 && (
-              <div className="grid grid-cols-2 gap-4">
-                {answerOptions.map((opt, index) => (
-                  <div
-                    key={opt.id}
-                    className={`rounded-lg p-4 transition-colors flex items-center justify-center gap-3 text-5xl ${optionClass(opt.correct, opt.id === markedAnswerId, answerRevealed)}`}
-                  >
-                    <span className="font-semibold">
-                      {String.fromCharCode(65 + index)}.
-                    </span>
-                    <RichText html={opt.text} className="[&_p]:m-0" />
-                  </div>
-                ))}
+              <div className="grid grid-cols-2 gap-[0.33em]">
+                {answerOptions.map((opt, index) => {
+                  const state = optionState(opt.correct, opt.id === markedAnswerId, answerRevealed)
+                  return (
+                    <div
+                      key={opt.id}
+                      className={`rounded-lg px-[0.4em] py-[0.3em] transition-colors flex items-center justify-center gap-[0.25em] ${state.className}`}
+                    >
+                      <span className="font-semibold shrink-0">
+                        {String.fromCharCode(65 + index)}.
+                      </span>
+                      <RichText html={opt.text} className="[&_p]:m-0 min-w-0" />
+                      {state.symbol && (
+                        <span className="shrink-0 font-bold" aria-hidden>
+                          {state.symbol}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             )}
 
@@ -299,7 +318,7 @@ const QuestionScreen = ({
               const isOdd = answerOptions.length % 2 !== 0
               const lastIndex = answerOptions.length - 1
               return (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-[0.33em] text-[0.75em]">
                   {answerOptions.map((opt, index) => {
                     const found = revealedOptionIds.includes(opt.id)
                     const revealed = answerRevealed && !found
@@ -307,7 +326,7 @@ const QuestionScreen = ({
                     return (
                       <div
                         key={opt.id}
-                        className={`rounded-lg px-6 py-3 text-4xl font-semibold transition-colors flex items-center gap-3 ${
+                        className={`rounded-lg px-[0.6em] py-[0.25em] font-semibold transition-colors flex items-center gap-[0.3em] ${
                           isOdd && index === lastIndex ? 'col-span-2 mx-auto min-w-[50%]' : ''
                         } ${
                           found
@@ -317,15 +336,20 @@ const QuestionScreen = ({
                               : 'bg-card text-card-foreground/20 border border-border'
                         }`}
                       >
-                        <span className={!visible ? 'text-foreground' : ''}>{index + 1}.</span>
-                        {visible && <RichText html={opt.text} className="[&_p]:m-0" />}
+                        <span className={`shrink-0 ${!visible ? 'text-foreground' : ''}`}>{index + 1}.</span>
+                        {visible && <RichText html={opt.text} className="[&_p]:m-0 min-w-0" />}
+                        {found && (
+                          <span className="ml-auto shrink-0 font-bold" aria-hidden>
+                            ✓
+                          </span>
+                        )}
                       </div>
                     )
                   })}
                 </div>
               )
             })()}
-          </div>
+          </AutoFitText>
         </div>
       </div>
     </>

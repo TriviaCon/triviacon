@@ -86,3 +86,23 @@ export function describeStage(state: StageInput): StageDescription {
       return { kind: 'idle' }
   }
 }
+
+export type SelectionBand = 'highlighted' | 'upNext' | null
+
+/**
+ * What the room sees of a previewed question that isn't on screen yet. The
+ * question board highlights the host's selection on purpose (the "final
+ * answer?" beat), so on the board a selection is visible to everyone; while
+ * another question is up, it is only queued.
+ */
+export function selectionBand(
+  questionId: number,
+  selectedQuestionId: number | null,
+  onScreenQuestionId: number | null,
+  phase: GamePhase
+): SelectionBand {
+  if (questionId !== selectedQuestionId || questionId === onScreenQuestionId) return null
+  if (phase === GamePhase.Questions) return 'highlighted'
+  if (phase === GamePhase.Question) return 'upNext'
+  return null
+}

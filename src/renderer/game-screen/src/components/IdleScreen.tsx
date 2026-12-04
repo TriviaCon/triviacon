@@ -74,7 +74,7 @@ const IdleScreen = ({ quizMeta }: { quizMeta: QuizMeta | null }) => {
 
   return (
     <div
-      className={`flex flex-col items-center justify-center h-screen bg-background text-foreground ${
+      className={`flex flex-col items-center justify-center h-full bg-background text-foreground ${
         grow ? 'gap-3 p-4' : 'gap-8 p-8'
       }`}
     >

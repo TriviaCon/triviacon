@@ -5,8 +5,12 @@ interface Props {
   timer: TimerState
   durationSeconds: number
   timerSound?: TimerSoundMode
-  size?: number
+  /** Displayed size in rem, so it scales with the screen like the text around it. */
+  sizeRem?: number
 }
+
+/** Drawing coordinates only; the displayed size comes from `sizeRem`. */
+const size = 48
 
 function beep(ctx: AudioContext, freq: number, duration: number, delay = 0) {
   const osc = ctx.createOscillator()
@@ -54,7 +58,7 @@ function playExpire(ctx: AudioContext) {
   osc.stop(ctx.currentTime + duration)
 }
 
-const PieTimer = ({ timer, durationSeconds, timerSound = 'beeps-and-buzz', size = 48 }: Props) => {
+const PieTimer = ({ timer, durationSeconds, timerSound = 'beeps-and-buzz', sizeRem = 3 }: Props) => {
   const audioCtxRef = useRef<AudioContext | null>(null)
   const prevStatusRef = useRef(timer.status)
   const prevRemainingRef = useRef(timer.remaining)
@@ -126,8 +130,7 @@ const PieTimer = ({ timer, durationSeconds, timerSound = 'beeps-and-buzz', size 
 
   return (
     <svg
-      width={size}
-      height={size}
+      style={{ width: `${sizeRem}rem`, height: `${sizeRem}rem` }}
       viewBox={`0 0 ${size} ${size}`}
       className={`shrink-0 ${colorClass} ${isExpired ? 'animate-pulse' : ''}`}
     >
