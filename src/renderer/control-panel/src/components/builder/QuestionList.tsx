@@ -13,29 +13,19 @@ import {
   X
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { Hint } from '@renderer/components/ui/hint'
 import { NativeSelect } from '@renderer/components/ui/native-select'
 import { cn } from '@renderer/lib/utils'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAddQuestionMutation } from '@renderer/hooks/useAddQuestionMutation'
 import useCategoryQuestions from '@renderer/hooks/useCategoryQuestions'
 import keys from '@renderer/utils/keys'
-import type { Category, Question, QuestionType } from '@shared/types/quiz'
+import type { Category, Question } from '@shared/types/quiz'
+import { QuestionTypeBadge } from '@renderer/components/ui/question-type-badge'
 import { detectMediaType } from '@shared/media'
 import { SHORTCUTS, shortcutLabel } from '@renderer/lib/shortcuts'
 
 // ── Helpers ─────────────────────────────────────────────────────
-
-const TYPE_LABELS: Record<QuestionType, string> = {
-  'multiple-choice': 'Multi',
-  'single-answer': 'Single',
-  'list': 'List',
-}
-
-const TYPE_CLASSES: Record<QuestionType, string> = {
-  'multiple-choice': 'bg-blue-100 text-blue-700 border-blue-200',
-  'single-answer': 'bg-green-100 text-green-700 border-green-200',
-  'list': 'bg-purple-100 text-purple-700 border-purple-200',
-}
 
 function MediaIcon({ media, audioOnly }: { media: string | null; audioOnly?: boolean }) {
   const type = detectMediaType(media)
@@ -101,6 +91,7 @@ function QuestionCard({
   onToggleSelect: () => void
   onClick: () => void
 }) {
+  const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
     id: `question:${question.id}`,
     disabled: !isSortable
@@ -115,50 +106,52 @@ function QuestionCard({
       )}
       <div
         className={cn(
-          'group flex items-start gap-2 rounded-md border p-3 text-sm cursor-pointer transition-colors select-none',
+          'group flex items-start gap-2 rounded-md border pl-3 text-sm transition-colors',
           isActive
             ? 'border-primary bg-primary/5'
             : 'border-border bg-card hover:border-primary/40 hover:bg-accent/40',
           isSelected && !isActive && 'border-primary/60 bg-primary/5',
           isDragging && 'opacity-30'
         )}
-        onClick={onClick}
       >
         {isSortable && (
           <span
             {...attributes}
             {...listeners}
-            className="mt-0.5 shrink-0 cursor-grab text-muted-foreground/30 hover:text-muted-foreground/60"
-            onClick={(e) => e.stopPropagation()}
+            className="mt-3.5 shrink-0 cursor-grab text-muted-foreground/30 hover:text-muted-foreground/60"
           >
             <GripVertical className="h-4 w-4" />
           </span>
         )}
 
         <button
-          onClick={(e) => { e.stopPropagation(); onToggleSelect() }}
-          className="mt-0.5 shrink-0 text-muted-foreground hover:text-primary"
+          type="button"
+          onClick={onToggleSelect}
+          aria-pressed={isSelected}
+          aria-label={t('builder.selectQuestion')}
+          className="mt-3.5 shrink-0 rounded-sm text-muted-foreground outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {isSelected
             ? <CheckSquare className="h-4 w-4 text-primary" />
-            : <Square className="h-4 w-4 opacity-0 group-hover:opacity-100" />}
+            : <Square className="h-4 w-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" />}
         </button>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-[11px] font-semibold tabular-nums text-muted-foreground shrink-0">
-              #{index + 1}
-            </span>
-            <span className={cn('inline-flex items-center rounded-full border px-1.5 py-0 text-[10px] font-medium shrink-0', TYPE_CLASSES[question.type])}>
-              {TYPE_LABELS[question.type]}
-            </span>
-            <MediaIcon media={question.media} audioOnly={question.audioOnly} />
-            <div
-              className="text-sm leading-snug line-clamp-2 [&_p]:m-0 [&_strong]:font-semibold [&_em]:italic [&_u]:underline min-w-0"
-              dangerouslySetInnerHTML={{ __html: question.text || '&nbsp;' }}
-            />
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-pressed={isActive}
+          className="flex min-w-0 flex-1 items-baseline gap-1.5 rounded-md py-3 pr-3 text-left outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <span className="text-xs font-semibold tabular-nums text-muted-foreground shrink-0">
+            #{index + 1}
+          </span>
+          <QuestionTypeBadge type={question.type} />
+          <MediaIcon media={question.media} audioOnly={question.audioOnly} />
+          <span
+            className="text-sm leading-snug line-clamp-2 [&_p]:m-0 [&_strong]:font-semibold [&_em]:italic [&_u]:underline min-w-0"
+            dangerouslySetInnerHTML={{ __html: question.text || '&nbsp;' }}
+          />
+        </button>
       </div>
     </div>
   )
@@ -333,18 +326,19 @@ export function QuestionList({
           {heading}
           {selectedCategory && (
             <span className="ml-2 text-muted-foreground font-normal text-xs">
-              {selectedCategory.questionCount} {t('builder.questions')}
+              {t('builder.questionCount', { count: selectedCategory.questionCount })}
             </span>
           )}
         </h2>
         {selectedCategoryId !== null ? (
-          <Button
-            size="sm"
-            onClick={() => addQuestion.mutate(undefined, { onSuccess: onSelectQuestion })}
-            title={`${t('builder.addQuestion')} (${shortcutLabel(SHORTCUTS.addQuestion, window.api.platform)})`}
-          >
-            <Plus className="mr-1 h-3.5 w-3.5" /> {t('builder.addQuestion')}
-          </Button>
+          <Hint label={`${t('builder.addQuestion')} (${shortcutLabel(SHORTCUTS.addQuestion, window.api.platform)})`}>
+            <Button
+              size="sm"
+              onClick={() => addQuestion.mutate(undefined, { onSuccess: onSelectQuestion })}
+            >
+              <Plus className="mr-1 h-3.5 w-3.5" /> {t('builder.addQuestion')}
+            </Button>
+          </Hint>
         ) : (
           <span className="text-[10px] text-muted-foreground">{t('builder.selectCategoryToReorder')}</span>
         )}

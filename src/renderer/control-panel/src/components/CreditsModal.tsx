@@ -80,7 +80,7 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({ show, onHide }) => {
                 <span className="text-xs text-muted-foreground">{t('credits.authorRole')}</span>
               </div>
               <div className="flex items-start gap-2 mt-2.5 pt-2.5 border-t border-border/60">
-                <Coffee className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-500" />
+                <Coffee className="h-3.5 w-3.5 mt-0.5 shrink-0 text-warning" />
                 <p className="text-xs text-muted-foreground italic leading-relaxed">
                   {t('credits.blurb')}
                 </p>

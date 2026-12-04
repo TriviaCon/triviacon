@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bug, Lightbulb, MessageSquarePlus } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { Hint } from '@renderer/components/ui/hint'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,16 +21,13 @@ const HeaderActions = () => {
   return (
     <div className="flex shrink-0 items-center gap-1">
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title={t('header.feedback')}
-            aria-label={t('header.feedback')}
-          >
-            <MessageSquarePlus />
-          </Button>
-        </DropdownMenuTrigger>
+        <Hint label={t('header.feedback')}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label={t('header.feedback')}>
+              <MessageSquarePlus />
+            </Button>
+          </DropdownMenuTrigger>
+        </Hint>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => window.open(buildIssueUrl(), '_blank')}>
             <Bug className="mr-2 h-4 w-4" /> {t('header.reportBug')}
@@ -39,20 +37,21 @@ const HeaderActions = () => {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="group w-auto px-1.5"
-        title={t('header.credits')}
-        aria-label={t('header.credits')}
-        onClick={() => setShowCredits(true)}
-      >
-        <img
-          src={a87Logo}
-          alt="alucard87pl"
-          className="h-4 w-auto opacity-80 transition-opacity group-hover:opacity-100"
-        />
-      </Button>
+      <Hint label={t('header.credits')}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="group w-auto px-1.5"
+          aria-label={t('header.credits')}
+          onClick={() => setShowCredits(true)}
+        >
+          <img
+            src={a87Logo}
+            alt="alucard87pl"
+            className="h-4 w-auto opacity-80 transition-opacity group-hover:opacity-100"
+          />
+        </Button>
+      </Hint>
       <CreditsModal show={showCredits} onHide={() => setShowCredits(false)} />
     </div>
   )
