@@ -44,7 +44,8 @@ const QuestionPreview = ({
   used,
   onUse,
   onShowOnScreen,
-  onScreen
+  onScreen,
+  selection
 }: {
   question: Question
   answerOptions: AnswerOption[]
@@ -58,6 +59,8 @@ const QuestionPreview = ({
   onUse: () => void
   onShowOnScreen: (() => void) | null
   onScreen: boolean
+  /** The host's selection, when not on screen: shown on the board, or queued behind the question that is. */
+  selection: 'highlighted' | 'upNext' | null
 }) => {
   const { t } = useTranslation()
   const mediaSrc = mediaUrl(question.media)
@@ -67,22 +70,29 @@ const QuestionPreview = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* The pane says which it is: something being prepared, or the thing the
-          audience is looking at. Colour backs the words up, never replaces them. */}
+      {/* What the room sees of this question: on screen, highlighted on the
+          board (the deliberate "final answer?" beat), or next in line. A
+          leftover preview that is none of these gets no band. Colour backs the
+          words up, never replaces them. */}
+      {(onScreen || selection) && (
       <div
         className={cn(
           'shrink-0 border-b px-4 py-2 text-xs font-bold uppercase tracking-wide',
-          !onScreen && 'border-dashed border-border text-muted-foreground',
+          !onScreen && selection === 'highlighted' && 'border-primary bg-primary/10 text-foreground',
+          !onScreen && selection === 'upNext' && 'border-dashed border-border text-muted-foreground',
           onScreen && !answerRevealed && 'border-success bg-success text-success-foreground',
           onScreen && answerRevealed && 'border-warning bg-warning text-warning-foreground'
         )}
       >
-        {!onScreen
-          ? t('runner.previewNotOnScreen')
-          : answerRevealed
+        {onScreen
+          ? answerRevealed
             ? t('runner.onScreenAnswerRevealed')
-            : t('runner.onScreenAnswerHidden')}
+            : t('runner.onScreenAnswerHidden')
+          : selection === 'highlighted'
+            ? t('runner.highlightedOnBoard')
+            : t('runner.upNext')}
       </div>
+      )}
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
       <RichText

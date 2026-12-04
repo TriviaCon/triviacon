@@ -13,7 +13,7 @@ import { useAnswerOptions } from '@renderer/hooks/useAnswerOptions'
 import { QueryLoading, QueryError } from '@renderer/components/ui/query-state'
 import { usePairQueryState } from '@renderer/hooks/usePairQueryState'
 import { GamePhase } from '@shared/types/state'
-import { canRevealQuestions, resolveQuestionClick } from './runnerActions'
+import { canRevealQuestions, resolveQuestionClick, selectionBand } from './runnerActions'
 import { LayoutGrid, Pencil } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { EmptyState } from '@renderer/components/ui/empty-state'
@@ -126,6 +126,12 @@ const PreviewColumn = ({
       onUse={() => window.api.markUsed(id)}
       onShowOnScreen={canShow ? () => window.api.showQuestion(id) : null}
       onScreen={isActiveOnScreen && phase === GamePhase.Question}
+      selection={selectionBand(
+        id,
+        selectedQuestionId,
+        phase === GamePhase.Question ? (activeQuestion?.question.id ?? null) : null,
+        phase
+      )}
     />
   )
 }

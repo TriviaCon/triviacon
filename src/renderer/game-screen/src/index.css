@@ -14,12 +14,20 @@
   --color-card: hsl(240 4.8% 95.9%);
   --color-card-foreground: hsl(240 10% 3.9%);
   --color-border: hsl(240 5.9% 90%);
-  --color-success: hsl(142 76% 36%);
+  /* State colours keep at least 4.5:1 with their text, since a projector in a
+     lit room loses contrast on top of whatever the screen shows. */
+  --color-success: hsl(142 72% 29%);
   --color-success-foreground: hsl(0 0% 100%);
   --color-marked: hsl(38 92% 50%);
-  --color-marked-foreground: hsl(0 0% 100%);
-  --color-wrong: hsl(0 84% 60%);
+  --color-marked-foreground: hsl(240 10% 3.9%);
+  --color-wrong: hsl(0 72% 46%);
   --color-wrong-foreground: hsl(0 0% 100%);
+  --color-destructive: hsl(0 72% 46%);
+  /* Podium. The dark-mode metals are too pale on white, so light mode uses
+     deeper ones (each at least 4.9:1 on the background). */
+  --color-gold: #a16207;
+  --color-silver: #475569;
+  --color-bronze: #b45309;
 }
 
 /* Dark theme (toggled via .dark class on root) */
@@ -33,9 +41,36 @@
   --color-card: hsl(240 10% 7%);
   --color-card-foreground: hsl(0 0% 98%);
   --color-border: hsl(240 3.7% 15.9%);
+  --color-destructive: hsl(0 84% 60%);
+  --color-gold: #facc15;
+  --color-silver: #cbd5e1;
+  --color-bronze: #f59e0b;
 }
 
 @layer base {
+  /* Every size on this screen is in rem, so setting the root size from the
+     window makes each one a share of the screen. At 1920×1080 this is exactly
+     16px (today's look); a 4:3 projector is limited by its width and gets the
+     same layout scaled to fit; a 4K screen at 100% scaling gets it doubled. */
+  html {
+    font-size: min(calc(100vh / 67.5), calc(100vw / 120));
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Keep content inside the broadcast action-safe area (3.5% per edge, ITU-R
+     BT.1848), so a TV that overscans can't crop the header or the answers.
+     Full-screen media overlays are position: fixed and still fill the screen. */
+  #root {
+    box-sizing: border-box;
+    padding: 3.5vh 3.5vw;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family:

@@ -215,7 +215,8 @@
     "notes": "Notes",
     "live": "Live",
     "onScreen": "On screen",
-    "previewNotOnScreen": "Preview · not on screen",
+    "highlightedOnBoard": "Highlighted on the board",
+    "upNext": "Up next",
     "onScreenAnswerHidden": "On screen · answer hidden",
     "onScreenAnswerRevealed": "On screen · answer revealed",
     "stage": {

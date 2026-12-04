@@ -219,7 +219,8 @@
     "notes": "Notatki",
     "live": "Na żywo",
     "onScreen": "Na ekranie",
-    "previewNotOnScreen": "Podgląd · nie na ekranie",
+    "highlightedOnBoard": "Podświetlone na tablicy",
+    "upNext": "Następne",
     "onScreenAnswerHidden": "Na ekranie · odpowiedź ukryta",
     "onScreenAnswerRevealed": "Na ekranie · odpowiedź odsłonięta",
     "stage": {
