@@ -30,7 +30,7 @@ function rememberedDir(scope: DialogScope): string | undefined {
   return dir
 }
 
-function remember(scope: DialogScope, filePath: string): void {
+export function remember(scope: DialogScope, filePath: string): void {
   const dir = dirname(filePath)
   if (scope === 'quiz') setSetting('lastQuizDir', dir)
   else setSetting('lastMediaDir', dir)

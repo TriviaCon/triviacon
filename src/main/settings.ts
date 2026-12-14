@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { readFileSync, writeFileSync, existsSync } from 'fs'
-import { join } from 'path'
+import { dirname, join } from 'path'
 import { getPortableRoot } from './portablePath'
 import type { TimerSoundMode } from '@shared/types/state'
 
@@ -58,6 +58,11 @@ let cached: AppSettings | null = null
 function getPath(): string {
   if (!settingsPath) settingsPath = resolveSettingsPath()
   return settingsPath
+}
+
+/** Where the app keeps its own files: beside the executable, or userData if that isn't writable. */
+export function getSettingsDir(): string {
+  return dirname(getPath())
 }
 
 export function loadSettings(): AppSettings {

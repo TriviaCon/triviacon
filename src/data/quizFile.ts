@@ -12,6 +12,7 @@ import { constants, existsSync } from 'fs'
 import { join, sep } from 'path'
 import { app } from 'electron'
 import { getPortableRoot } from '../main/portablePath'
+import { rememberQuiz } from '../main/quizHistory'
 import AdmZip from 'adm-zip'
 import { writeZipArchive, updateArchiveJson, type ArchiveEntry, type SaveProgressCallback } from './zipArchive'
 import {
@@ -76,6 +77,16 @@ export function getFilePath(): string | null {
 export function getMediaDir(): string | null {
   if (!workDir) return null
   return join(workDir, MEDIA_DIR)
+}
+
+/** Every open, new, save and save-as ends here, so the recent list matches the file on disk. */
+function addToHistory(path: string, doc: QuizDocument): void {
+  rememberQuiz(path, {
+    name: doc.meta.name ?? '',
+    author: doc.meta.author ?? '',
+    categoryCount: (doc.categories ?? []).length,
+    questionCount: (doc.questions ?? []).length
+  })
 }
 
 // ── ZIP detection ──────────────────────────────────────────────────
@@ -164,6 +175,7 @@ const _open = async (path: string, onProgress?: OpenProgressCallback) => {
 
   quizFilePath = path
   setDocument(doc)
+  addToHistory(path, doc)
   onProgress?.({ phase: 'done' })
   dbg('Loaded quiz.json')
 }
@@ -198,6 +210,7 @@ const _saveTo = async (destPath: string, onProgress?: SaveProgressCallback): Pro
     try {
       await updateArchiveJson(destPath, JSON_FILENAME, jsonBuffer, expectedMedia, onProgress)
       clearDirty()
+      addToHistory(destPath, doc)
       onProgress?.({ phase: 'done' })
       return
     } catch (err) {
@@ -214,6 +227,7 @@ const _saveTo = async (destPath: string, onProgress?: SaveProgressCallback): Pro
 
   quizFilePath = destPath
   clearDirty()
+  addToHistory(destPath, doc)
   onProgress?.({ phase: 'done' })
 }
 

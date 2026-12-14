@@ -4,8 +4,14 @@ export const IPC = {
   // File operations
   FILE_NEW: 'file:new',
   FILE_OPEN: 'file:open',
+  FILE_OPEN_RECENT: 'file:openRecent',
   FILE_SAVE: 'file:save',
   FILE_SAVE_AS: 'file:saveAs',
+
+  // Recent quizzes
+  RECENT_LIST: 'recent:list',
+  RECENT_REMOVE: 'recent:remove',
+  RECENT_CLEAR: 'recent:clear',
 
   // Quiz content (builder — proxied to quiz store)
   QUIZ_CATEGORIES_ALL: 'quiz:categories:all',
