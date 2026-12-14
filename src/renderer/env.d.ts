@@ -91,6 +91,7 @@ declare global {
       updateScore: (teamId: string, delta: number) => Promise<void>
       updateTiebreakScore: (teamId: string, delta: number) => Promise<void>
       startGame: () => Promise<void>
+      resetGame: () => Promise<void>
       setCurrentTeam: (teamId: string) => Promise<void>
       nextTeam: () => Promise<void>
       prevTeam: () => Promise<void>

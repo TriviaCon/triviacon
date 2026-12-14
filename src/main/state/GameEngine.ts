@@ -3,7 +3,8 @@ import type { AnswerOption, Category, Question, QuizMeta, Team } from '@shared/t
 import { placementRows, totalRevealSteps } from '@shared/ranking'
 
 function createInitialState(): GameState {
-  return { ...INITIAL_GAME_STATE }
+  // Deep copy: a spread would share the constant's arrays, which the engine mutates.
+  return structuredClone(INITIAL_GAME_STATE)
 }
 
 export class GameEngine {
@@ -146,6 +147,28 @@ export class GameEngine {
     if (this.state.teams.length > 0) {
       this.state.currentTeamId = this.state.teams[0].id
     }
+  }
+
+  /**
+   * Back to before Start, keeping the roster and its ids. Screen preferences
+   * and the quiz itself are untouched.
+   */
+  resetGame(): void {
+    if (!this.state.quizFilePath) return
+    this.state.teams = this.state.teams.map((t) => ({ ...t, score: 0, tiebreakScore: 0 }))
+    this.state.currentTeamId = this.state.teams[0]?.id ?? null
+    this.state.gameStarted = false
+    this.state.teamOrderLocked = false
+    this.state.round = 1
+    this.state.usedQuestions = []
+    this.state.revealedAnswers = []
+    this.state.currentCategoryId = null
+    this.state.categoryQuestions = []
+    this.state.rankingMode = 'regular'
+    this.state.rankingRevealStep = 0
+    this.state.tiebreakerTeamIds = null
+    this.timerReset()
+    this.showSplash()
   }
 
   setTeamOrderLocked(locked: boolean): void {

@@ -365,6 +365,116 @@ describe('GameEngine', () => {
     })
   })
 
+  describe('resetGame', () => {
+    const timedMeta = { ...meta, timerSeconds: 30 }
+
+    beforeEach(() => {
+      engine.loadQuiz('/test.tcq', timedMeta, categories, questionCategoryMap, [
+        { id: 'uuid-a', name: 'A', score: 5, tiebreakScore: 2 },
+        { id: 't7', name: 'B', score: -1.5, tiebreakScore: 1 }
+      ])
+    })
+
+    it('zeroes both scores but keeps team names, ids and order', () => {
+      engine.resetGame()
+      expect(engine.getState().teams).toEqual([
+        { id: 'uuid-a', name: 'A', score: 0, tiebreakScore: 0 },
+        { id: 't7', name: 'B', score: 0, tiebreakScore: 0 }
+      ])
+      engine.addTeam('C')
+      expect(engine.getState().teams[2].id).toBe('t8')
+    })
+
+    it('returns a game in progress to before Start', () => {
+      engine.startGame()
+      engine.nextTeam()
+      engine.nextTeam()
+      engine.nextTeam()
+      engine.showQuestions(1, [question])
+      engine.showQuestion(question, answerOptions)
+      engine.markUsed(10)
+      engine.toggleAnswer(10)
+      engine.selectCategory(1)
+      engine.selectQuestion(10)
+      engine.timerStart()
+      engine.timerTick()
+
+      engine.resetGame()
+      expect(engine.getState()).toMatchObject({
+        phase: GamePhase.Splash,
+        gameStarted: false,
+        teamOrderLocked: false,
+        round: 1,
+        currentTeamId: 'uuid-a',
+        usedQuestions: [],
+        revealedAnswers: [],
+        activeQuestion: null,
+        currentCategoryId: null,
+        categoryQuestions: [],
+        selectedCategoryId: null,
+        selectedQuestionId: null,
+        timer: { status: 'idle', remaining: 30 }
+      })
+    })
+
+    it('undoes the finale, mid-reveal and during a tiebreaker', () => {
+      engine.finishQuiz()
+      engine.revealNext()
+      engine.setTiebreaker(['uuid-a', 't7'])
+
+      engine.resetGame()
+      expect(engine.getState()).toMatchObject({
+        rankingMode: 'regular',
+        rankingRevealStep: 0,
+        tiebreakerTeamIds: null
+      })
+    })
+
+    it('leaves the quiz and the screen preferences alone', () => {
+      engine.toggleDarkMode()
+      engine.setGameScreenFullscreen(true)
+      engine.setTimerSound('silent')
+
+      engine.resetGame()
+      expect(engine.getState()).toMatchObject({
+        quizFilePath: '/test.tcq',
+        quizMeta: timedMeta,
+        categories,
+        questionCategoryMap,
+        gameScreenDarkMode: true,
+        gameScreenFullscreen: true,
+        timerSound: 'silent'
+      })
+    })
+
+    it('works with no teams', () => {
+      engine.loadQuiz('/test.tcq', meta, categories, questionCategoryMap)
+      engine.resetGame()
+      expect(engine.getState().teams).toEqual([])
+      expect(engine.getState().currentTeamId).toBeNull()
+    })
+
+    it('does nothing without a quiz', () => {
+      engine.closeQuiz()
+      engine.resetGame()
+      expect(engine.getState().phase).toBe(GamePhase.Idle)
+    })
+
+    it('can be started again like a first game', () => {
+      engine.resetGame()
+      engine.startGame()
+      const first = structuredClone(engine.getState())
+      engine.nextTeam()
+      engine.nextTeam()
+      engine.markUsed(10)
+      engine.finishQuiz()
+
+      engine.resetGame()
+      engine.startGame()
+      expect(engine.getState()).toEqual(first)
+    })
+  })
+
   describe('screen transitions', () => {
     beforeEach(() => {
       engine.loadQuiz('/test.tcq', meta, categories, questionCategoryMap)
@@ -558,6 +668,19 @@ describe('GameEngine', () => {
   })
 
   describe('closeQuiz', () => {
+    it('does not leak used questions or revealed answers into the next quiz', () => {
+      engine.loadQuiz('/test.tcq', meta, categories, questionCategoryMap)
+      engine.markUsed(10)
+      engine.toggleAnswer(11)
+      engine.closeQuiz()
+
+      engine.loadQuiz('/other.tcq', meta, categories, questionCategoryMap)
+      for (const s of [engine.getState(), new GameEngine().getState()]) {
+        expect(s.usedQuestions).toEqual([])
+        expect(s.revealedAnswers).toEqual([])
+      }
+    })
+
     it('resets to initial state', () => {
       engine.loadQuiz('/test.tcq', meta, categories, questionCategoryMap)
       engine.addTeam('A')

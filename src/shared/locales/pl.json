@@ -41,6 +41,7 @@
     "saveAs": "Zapisz jako...",
     "openScreen": "Otwórz ekran gry",
     "startGame": "Rozpocznij grę",
+    "resetGame": "Resetuj rozgrywkę…",
     "splash": "Ekran powitalny",
     "categories": "Kategorie",
     "ranking": "Ranking",
@@ -87,7 +88,10 @@
     "deleteQuestionTitle": "Usunąć pytanie?",
     "deleteQuestion": "Czy na pewno chcesz usunąć to pytanie i wszystkie jego odpowiedzi?",
     "deleteTeamTitle": "Usunąć drużynę?",
-    "deleteTeam": "Czy na pewno chcesz usunąć drużynę '{{name}}'?"
+    "deleteTeam": "Czy na pewno chcesz usunąć drużynę '{{name}}'?",
+    "resetGameTitle": "Zresetować rozgrywkę?",
+    "resetGame": "Punkty, wykorzystane pytania, odkryte odpowiedzi i wyniki końcowe zostaną wyczyszczone. Drużyny pozostaną.\n\nJeśli potem zapiszesz quiz, poprzednie wyniki w tym pliku zostaną zastąpione. Aby je zachować, najpierw użyj opcji „Zapisz jako...” w Kreatorze.",
+    "resetGameAction": "Resetuj rozgrywkę"
   },
 
   "builder": {

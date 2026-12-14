@@ -41,6 +41,7 @@
     "saveAs": "Save as...",
     "openScreen": "Open Game Screen",
     "startGame": "Start game",
+    "resetGame": "Reset game…",
     "splash": "Splash",
     "categories": "Categories",
     "ranking": "Ranking",
@@ -87,7 +88,10 @@
     "deleteQuestionTitle": "Delete question?",
     "deleteQuestion": "Are you sure you want to delete this question and all its answers?",
     "deleteTeamTitle": "Delete team?",
-    "deleteTeam": "Are you sure you want to delete team '{{name}}'?"
+    "deleteTeam": "Are you sure you want to delete team '{{name}}'?",
+    "resetGameTitle": "Reset game?",
+    "resetGame": "Scores, used questions, revealed answers and final results will be cleared. Teams are kept.\n\nIf you save the quiz afterwards, the previous results in this file will be replaced. To keep them, use \"Save as...\" in the Builder first.",
+    "resetGameAction": "Reset game"
   },
 
   "builder": {

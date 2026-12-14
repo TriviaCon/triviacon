@@ -531,6 +531,13 @@ export function registerIpcHandlers(): void {
     broadcastState()
   })
 
+  ipcMain.handle(IPC.GAME_RESET, () => {
+    if (!engine.getState().quizFilePath) return
+    engine.resetGame()
+    persistTeams()
+    broadcastState()
+  })
+
   ipcMain.handle(IPC.GAME_SET_CURRENT_TEAM, (_, teamId: string) => {
     engine.setCurrentTeam(teamId)
     broadcastState()
