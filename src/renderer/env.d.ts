@@ -2,7 +2,7 @@
 
 import type { GameState } from '@shared/types/state'
 import type { MediaPlaybackState, FileOpenProgressPayload, FileSaveProgressPayload } from '@shared/types/ipc'
-import type { Category, Question, AnswerOption, QuizMeta, Stats } from '@shared/types/quiz'
+import type { Category, Question, AnswerOption, QuizMeta, RecentQuiz, Stats } from '@shared/types/quiz'
 
 /**
  * Unified window.api type declaration.
@@ -24,6 +24,10 @@ declare global {
       // --- File operations (control panel only) ---
       fileNew: () => Promise<string | null>
       fileOpen: () => Promise<string | null>
+      fileOpenRecent: (id: string) => Promise<string | null>
+      recentQuizzes: () => Promise<RecentQuiz[]>
+      recentRemove: (id: string) => Promise<void>
+      recentClear: () => Promise<void>
       onOpenProgress: (callback: (event: FileOpenProgressPayload) => void) => () => void
       fileSave: () => Promise<boolean>
       fileSaveAs: () => Promise<string | null>

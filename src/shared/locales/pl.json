@@ -277,9 +277,24 @@
     "byAuthor": "autorstwa {{author}}"
   },
 
+  "recent": {
+    "title": "Ostatnie quizy",
+    "clear": "Wyczyść listę",
+    "missing": "Brak pliku",
+    "untitled": "Quiz bez tytułu",
+    "noAuthor": "Brak autora",
+    "remove": "Usuń z listy",
+    "removeNamed": "Usuń {{name}} z listy",
+    "categoryCount_one": "{{count}} kategoria",
+    "categoryCount_few": "{{count}} kategorie",
+    "categoryCount_many": "{{count}} kategorii",
+    "categoryCount_other": "{{count}} kategorii"
+  },
+
   "empty": {
     "noQuizTitle": "Nie otwarto quizu",
     "noQuizText": "Utwórz nowy quiz albo otwórz plik .tcq. Pytania, odpowiedzi i media zapisują się w tym jednym pliku.",
+    "noQuizShort": "Utwórz nowy quiz albo otwórz plik .tcq.",
     "noCategoriesTitle": "Brak kategorii",
     "noCategoriesText": "Pytania są pogrupowane w kategorie. Dodaj pierwszą, aby zacząć pisać.",
     "noQuestionsTitle": "W tej kategorii nie ma jeszcze pytań",

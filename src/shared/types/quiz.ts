@@ -48,6 +48,18 @@ export interface QuizMeta {
   splashGrow?: boolean
 }
 
+/** A quiz on the start screen's recent list, as it was when last opened or saved. */
+export interface RecentQuiz {
+  id: string
+  name: string
+  author: string
+  categoryCount: number
+  questionCount: number
+  fileName: string
+  fullPath: string
+  missing: boolean
+}
+
 export interface Stats {
   totalQuestions: number
   questionsWithMedia: number

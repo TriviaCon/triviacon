@@ -28,6 +28,7 @@ src/
 │   ├── state/GameEngine   # Game state machine (pure logic, no I/O)
 │   ├── windows.ts         # Window creation and management
 │   ├── settings.ts        # Portable settings (JSON next to exe)
+│   ├── quizHistory.ts     # Recent quizzes file (pure list logic in recentQuizzes.ts)
 │   ├── portablePath.ts    # Resolves the portable root (AppImage/.app/exe dir)
 │   ├── dialogs.ts         # Native dialogs with remembered dirs (quiz vs media)
 │   └── mediaProtocol.ts   # Custom protocol for serving media from temp dir
@@ -85,7 +86,7 @@ Version 2 is the only accepted format. Older formats are rejected with an upgrad
 
 ### Portability
 
-The app must leave zero trace on the host machine. All storage (settings, runtime temp dirs) prefers the exe-adjacent directory. `userData` is a fallback only for non-writable exe locations (e.g. `/opt`, `/Applications`).
+The app must leave zero trace on the host machine. All storage (settings, quiz history, runtime temp dirs) prefers the exe-adjacent directory. `userData` is a fallback only for non-writable exe locations (e.g. `/opt`, `/Applications`).
 
 Temp extraction directories are cleaned up on app quit. Stale dirs from crashed sessions are purged on startup.
 
@@ -141,7 +142,7 @@ Conventional Commits style: `feat:`, `fix:`, `test:`, `chore:`, etc.
 
 Focus tests on logic that's hard to verify by using the app: state machines, data transformations, file I/O edge cases. Not UI layout or component rendering. Currently:
 
-- `main/` — `GameEngine.test.ts`, `dialogs.test.ts`
+- `main/` — `GameEngine.test.ts`, `dialogs.test.ts`, `quizHistory.test.ts`, `recentQuizzes.test.ts`
 - `data/` — `quizStore.test.ts`, `zipArchive.test.ts`
 - `shared/` — `ranking.test.ts`, `media.test.ts`, `mediaUrl.test.ts`, `constants.test.ts`, `RichText.test.ts`, `hooks/subscribeGameState.test.ts`
 - `renderer/control-panel/` — `runnerActions.test.ts`, `lib/theme.test.ts`

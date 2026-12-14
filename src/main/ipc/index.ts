@@ -12,6 +12,7 @@ import * as store from '../../data/quizStore'
 import { GameEngine } from '../state/GameEngine'
 import { getControlPanelWindow, getGameScreenWindow } from '../windows'
 import * as dialogs from '../dialogs'
+import { clearQuizHistory, forgetQuiz, listRecentQuizzes, recentQuizPath } from '../quizHistory'
 import type { DialogScope } from '../dialogs'
 
 const engine = new GameEngine()
@@ -90,13 +91,7 @@ export function registerIpcHandlers(): void {
     }
   })
 
-  ipcMain.handle(IPC.FILE_OPEN, async () => {
-    const result = await showOpenDialog('quiz', {
-      filters: [QUIZ_FILE_FILTER],
-      properties: ['openFile']
-    })
-    if (result.canceled || result.filePaths.length === 0) return null
-    const filePath = result.filePaths[0]
+  async function openQuizAt(filePath: string): Promise<string> {
     const cpWin = getControlPanelWindow()
     try {
       await quizFile.open(filePath, (event) => {
@@ -110,11 +105,33 @@ export function registerIpcHandlers(): void {
       broadcastState()
       return filePath
     } catch (err) {
-      console.error('FILE_OPEN failed:', err)
+      console.error('Opening quiz failed:', err)
       if (cpWin) safeSend(cpWin, IPC.FILE_OPEN_PROGRESS, { phase: 'error', message: err instanceof Error ? err.message : String(err) })
       throw err
     }
+  }
+
+  ipcMain.handle(IPC.FILE_OPEN, async () => {
+    const result = await showOpenDialog('quiz', {
+      filters: [QUIZ_FILE_FILTER],
+      properties: ['openFile']
+    })
+    if (result.canceled || result.filePaths.length === 0) return null
+    return openQuizAt(result.filePaths[0])
   })
+
+  // The renderer names an entry, never a path, so it can only open listed quizzes.
+  ipcMain.handle(IPC.FILE_OPEN_RECENT, async (_, id: string) => {
+    const filePath = recentQuizPath(id)
+    if (!filePath) return null
+    const opened = await openQuizAt(filePath)
+    dialogs.remember('quiz', filePath)
+    return opened
+  })
+
+  ipcMain.handle(IPC.RECENT_LIST, () => listRecentQuizzes())
+  ipcMain.handle(IPC.RECENT_REMOVE, (_, id: string) => forgetQuiz(id))
+  ipcMain.handle(IPC.RECENT_CLEAR, () => clearQuizHistory())
 
   ipcMain.handle(IPC.FILE_SAVE, async () => {
     const cpWin = getControlPanelWindow()

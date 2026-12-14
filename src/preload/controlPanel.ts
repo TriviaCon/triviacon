@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { IPC } from '@shared/types/ipc'
 import type { MediaPlaybackState, FileOpenProgressPayload, FileSaveProgressPayload } from '@shared/types/ipc'
 import type { GameState } from '@shared/types/state'
-import type { Category, Question, AnswerOption, QuizMeta, Stats } from '@shared/types/quiz'
+import type { Category, Question, AnswerOption, QuizMeta, RecentQuiz, Stats } from '@shared/types/quiz'
 
 /** Subscribe to an IPC event carrying a single payload. Returns an unsubscribe function. */
 function subscribeWith<T>(channel: string, callback: (payload: T) => void): () => void {
@@ -22,6 +22,11 @@ const api = {
   // ── File operations ────────────────────────────────────────────
   fileNew: (): Promise<string | null> => ipcRenderer.invoke(IPC.FILE_NEW),
   fileOpen: (): Promise<string | null> => ipcRenderer.invoke(IPC.FILE_OPEN),
+  fileOpenRecent: (id: string): Promise<string | null> =>
+    ipcRenderer.invoke(IPC.FILE_OPEN_RECENT, id),
+  recentQuizzes: (): Promise<RecentQuiz[]> => ipcRenderer.invoke(IPC.RECENT_LIST),
+  recentRemove: (id: string): Promise<void> => ipcRenderer.invoke(IPC.RECENT_REMOVE, id),
+  recentClear: (): Promise<void> => ipcRenderer.invoke(IPC.RECENT_CLEAR),
   onOpenProgress: (cb: (event: FileOpenProgressPayload) => void) =>
     subscribeWith<FileOpenProgressPayload>(IPC.FILE_OPEN_PROGRESS, cb),
   fileSave: (): Promise<boolean> => ipcRenderer.invoke(IPC.FILE_SAVE),

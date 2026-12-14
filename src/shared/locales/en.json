@@ -273,9 +273,22 @@
     "byAuthor": "by {{author}}"
   },
 
+  "recent": {
+    "title": "Recent quizzes",
+    "clear": "Clear list",
+    "missing": "File missing",
+    "untitled": "Untitled quiz",
+    "noAuthor": "No Author",
+    "remove": "Remove from list",
+    "removeNamed": "Remove {{name}} from list",
+    "categoryCount_one": "{{count}} category",
+    "categoryCount_other": "{{count}} categories"
+  },
+
   "empty": {
     "noQuizTitle": "No quiz open",
     "noQuizText": "Start a new quiz or open a .tcq file. Questions, answers and media are all saved into that one file.",
+    "noQuizShort": "Start a new quiz or open a .tcq file.",
     "noCategoriesTitle": "No categories yet",
     "noCategoriesText": "Questions are grouped into categories. Add the first one to start writing.",
     "noQuestionsTitle": "No questions in this category yet",
