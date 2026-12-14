@@ -3,7 +3,8 @@ import type { AnswerOption, Category, Question, QuizMeta, Team } from '@shared/t
 import { placementRows, totalRevealSteps } from '@shared/ranking'
 
 function createInitialState(): GameState {
-  return { ...INITIAL_GAME_STATE }
+  // Deep copy: a spread would share the constant's arrays, which the engine mutates.
+  return structuredClone(INITIAL_GAME_STATE)
 }
 
 export class GameEngine {

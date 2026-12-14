@@ -558,6 +558,19 @@ describe('GameEngine', () => {
   })
 
   describe('closeQuiz', () => {
+    it('does not leak used questions or revealed answers into the next quiz', () => {
+      engine.loadQuiz('/test.tcq', meta, categories, questionCategoryMap)
+      engine.markUsed(10)
+      engine.toggleAnswer(11)
+      engine.closeQuiz()
+
+      engine.loadQuiz('/other.tcq', meta, categories, questionCategoryMap)
+      for (const s of [engine.getState(), new GameEngine().getState()]) {
+        expect(s.usedQuestions).toEqual([])
+        expect(s.revealedAnswers).toEqual([])
+      }
+    })
+
     it('resets to initial state', () => {
       engine.loadQuiz('/test.tcq', meta, categories, questionCategoryMap)
       engine.addTeam('A')
