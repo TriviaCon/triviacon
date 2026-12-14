@@ -6,6 +6,7 @@ import {
   Save,
   ChevronDown,
   Play,
+  RotateCcw,
   Monitor,
   Maximize,
   Moon,
@@ -14,6 +15,7 @@ import {
   Loader2
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { ConfirmDialog } from '@renderer/components/ui/confirm-dialog'
 import { Hint } from '@renderer/components/ui/hint'
 import { Toggle } from '@renderer/components/ui/toggle'
 import { Separator } from '@renderer/components/ui/separator'
@@ -48,6 +50,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
   const [savedFlash, setSavedFlash] = useState(false)
   const [saving, setSaving] = useState<{ files: number; totalFiles: number } | null>(null)
   const [metaOpen, setMetaOpen] = useState(false)
+  const [resetOpen, setResetOpen] = useState(false)
   const flashTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const { gameScreenDarkMode, gameScreenFullscreen, quizDirty, quizFilePath, gameStarted } =
     useGameState()
@@ -197,19 +200,47 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
             <Button variant="outline" onClick={() => window.api.openGameScreen()}>
               <Monitor /> {t('actions.openScreen')}
             </Button>
-            {gameStarted ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-success/50 bg-success/10 px-3 text-sm font-semibold text-success">
-                <span className="h-2 w-2 rounded-full bg-success" /> {t('runner.live')}
-              </span>
-            ) : (
-              <Button
-                className="bg-success font-semibold text-success-foreground hover:bg-success/90"
-                disabled={!quizFilePath}
-                onClick={() => window.api.startGame()}
-              >
-                <Play /> {t('actions.startGame')}
-              </Button>
-            )}
+            {/* Reset sits with Start because it undoes it, and stays available
+                before Start: reopening a quiz brings last game's scores back. */}
+            <div className="flex">
+              {gameStarted ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-l-md border border-r-0 border-success/50 bg-success/10 px-3 text-sm font-semibold text-success">
+                  <span className="h-2 w-2 rounded-full bg-success" /> {t('runner.live')}
+                </span>
+              ) : (
+                <Button
+                  className="rounded-r-none bg-success font-semibold text-success-foreground hover:bg-success/90"
+                  disabled={!quizFilePath}
+                  onClick={() => window.api.startGame()}
+                >
+                  <Play /> {t('actions.startGame')}
+                </Button>
+              )}
+              <DropdownMenu>
+                <Hint label={t('actions.resetGame')}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="icon"
+                      className={cn(
+                        'rounded-l-none border-l',
+                        gameStarted
+                          ? 'border border-success/50 bg-success/10 text-success hover:bg-success/20'
+                          : 'border-success-foreground/25 bg-success text-success-foreground hover:bg-success/90'
+                      )}
+                      disabled={!quizFilePath}
+                      aria-label={t('actions.resetGame')}
+                    >
+                      <ChevronDown />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </Hint>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem variant="destructive" onClick={() => setResetOpen(true)}>
+                    <RotateCcw /> {t('actions.resetGame')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </Group>
 
           <GroupRule />
@@ -244,6 +275,15 @@ const ActionBar: React.FC<ActionBarProps> = ({ activeTab }) => {
     )}
 
     <QuizMetaModal open={metaOpen} onOpenChange={setMetaOpen} />
+    <ConfirmDialog
+      open={resetOpen}
+      title={t('confirm.resetGameTitle')}
+      description={t('confirm.resetGame')}
+      confirmLabel={t('confirm.resetGameAction')}
+      destructive
+      onConfirm={() => window.api.resetGame()}
+      onCancel={() => setResetOpen(false)}
+    />
     </>
   )
 }
